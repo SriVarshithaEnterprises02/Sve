@@ -1,1 +1,1491 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ChiPo Admin & Catalog | Sri Varshitha Enterprises (NTR District)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Telugu -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Telugu:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Firebase SDKs (Compat v10 for instant browser sync) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Telugu', sans-serif;
+            background-color: #E5E7EB;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes pulseBorder {
+            0%, 100% { border-color: #F8CB46; box-shadow: 0 0 0 0 rgba(248, 203, 70, 0.45); }
+            50% { border-color: #0C831F; box-shadow: 0 0 0 6px rgba(12, 131, 31, 0); }
+        }
+        .new-order-pulse {
+            animation: pulseBorder 1.8s infinite;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.25s ease-in-out 2;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="flex justify-center min-h-screen text-neutral-900">
 
+    <!-- Mobile App Shell -->
+    <div class="w-full max-w-[460px] bg-[#F5F6F8] min-h-screen shadow-2xl relative flex flex-col overflow-x-hidden">
+
+        <!-- ========================================================= -->
+        <!-- 1. 4-DIGIT PIN LOCK SCREEN (Operator Security)            -->
+        <!-- ========================================================= -->
+        <div id="pin-lock-screen" class="fixed inset-0 z-50 bg-neutral-950 text-white flex flex-col items-center justify-between p-6 max-w-[460px] mx-auto">
+            <div class="w-full text-center pt-5">
+                <div class="inline-flex items-center gap-2 bg-[#F8CB46]/15 border border-[#F8CB46]/40 px-3 py-1 rounded-full mb-3">
+                    <span class="w-2 h-2 rounded-full bg-[#F8CB46] animate-pulse"></span>
+                    <span class="text-[11px] font-extrabold text-[#F8CB46] tracking-wide uppercase">Operator PIN Lock</span>
+                </div>
+                <h1 class="text-3xl font-black tracking-tight text-white">ChiPo <span class="text-[#F8CB46]">Admin</span></h1>
+                <p class="text-xs font-extrabold text-[#F8CB46] mt-0.5">move fast shop smart</p>
+                <p class="text-[11px] text-neutral-400 mt-1">Sri Varshitha Enterprises • NTR District</p>
+            </div>
+
+            <!-- PIN Dots -->
+            <div class="w-full flex flex-col items-center">
+                <p class="text-sm font-bold text-neutral-100 mb-1">Welcome, Sekhar (శేఖర్)</p>
+                <p class="text-xs text-neutral-400 mb-5">Enter your 4-digit PIN to open Admin Console</p>
+
+                <div id="pin-dots" class="flex items-center gap-4 mb-3">
+                    <span class="pin-dot w-4 h-4 rounded-full border-2 border-neutral-600 bg-transparent transition-all"></span>
+                    <span class="pin-dot w-4 h-4 rounded-full border-2 border-neutral-600 bg-transparent transition-all"></span>
+                    <span class="pin-dot w-4 h-4 rounded-full border-2 border-neutral-600 bg-transparent transition-all"></span>
+                    <span class="pin-dot w-4 h-4 rounded-full border-2 border-neutral-600 bg-transparent transition-all"></span>
+                </div>
+                <p id="pin-error-msg" class="text-xs font-bold text-rose-400 h-4"></p>
+                <p class="text-[11px] text-neutral-500 mt-1">Current PIN: <span class="text-[#F8CB46] font-extrabold" id="pin-hint-label">1234</span></p>
+            </div>
+
+            <!-- Keypad -->
+            <div class="w-full max-w-[290px] grid grid-cols-3 gap-3 pb-4">
+                <button onclick="enterPinDigit('1')" class="h-14 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-xl font-black active:scale-95 transition">1</button>
+                <button onclick="enterPinDigit('2')" class="h-14 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-xl font-black active:scale-95 transition">2</button>
+                <button onclick="enterPinDigit('3')" class="h-14 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-xl font-black active:scale-95 transition">3</button>
+                <button onclick="enterPinDigit('4')" class="h-14 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-xl font-black active:scale-95 transition">4</button>
+                <button onclick="enterPinDigit('5')" class="h-14 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-xl font-black active:scale-95 transition">5</button>
+                <button onclick="enterPinDigit('6')" class="h-14 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-xl font-black active:scale-95 transition">6</button>
+                <button onclick="enterPinDigit('7')" class="h-14 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-xl font-black active:scale-95 transition">7</button>
+                <button onclick="enterPinDigit('8')" class="h-14 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-xl font-black active:scale-95 transition">8</button>
+                <button onclick="enterPinDigit('9')" class="h-14 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-xl font-black active:scale-95 transition">9</button>
+                <button onclick="clearPinInput()" class="h-14 rounded-2xl bg-neutral-900/50 text-xs font-bold text-neutral-400 active:scale-95 transition">CLEAR</button>
+                <button onclick="enterPinDigit('0')" class="h-14 rounded-2xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-xl font-black active:scale-95 transition">0</button>
+                <button onclick="backspacePin()" class="h-14 rounded-2xl bg-neutral-900/50 flex items-center justify-center text-neutral-300 active:scale-95 transition">
+                    <i data-lucide="delete" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 2. BLINKIT-INSPIRED ADMIN TOP HEADER                      -->
+        <!-- ========================================================= -->
+        <header class="bg-[#F8CB46] text-neutral-950 px-4 pt-3.5 pb-3 sticky top-0 z-30 shadow-sm border-b border-amber-300">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="bg-neutral-950 text-[#F8CB46] text-xs font-black px-2 py-0.5 rounded-lg tracking-tight">ChiPo</span>
+                        <span class="text-sm font-black text-neutral-950">Admin</span>
+                        <span class="text-[9px] font-extrabold bg-white/80 text-neutral-900 px-1.5 py-0.5 rounded">move fast shop smart</span>
+                    </div>
+                    <p class="text-[11px] font-extrabold text-neutral-900 mt-1">Sri Varshitha Enterprises <span class="font-semibold text-neutral-800">— Admin (Sekhar)</span></p>
+                </div>
+
+                <!-- Duty Status Toggle + Bell + Lock -->
+                <div class="flex items-center gap-1.5">
+                    <button onclick="toggleDutyStatus()" id="duty-toggle-btn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#0C831F] text-white text-[11px] font-extrabold shadow-xs transition active:scale-95">
+                        <span id="duty-dot" class="w-2 h-2 rounded-full bg-emerald-200 animate-pulse"></span>
+                        <span id="duty-label">ONLINE</span>
+                    </button>
+                    <button onclick="playOrderAlertSound()" title="Test Alert Chime" class="w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center text-neutral-900 shadow-2xs active:scale-90 transition">
+                        <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="lockAdminApp()" title="Lock Console" class="w-8 h-8 rounded-full bg-neutral-950 text-[#F8CB46] flex items-center justify-center shadow-2xs active:scale-90 transition">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sub-bar: Sync Status & Simulate Order -->
+            <div class="mt-2.5 pt-2 border-t border-black/10 flex items-center justify-between gap-2">
+                <span id="db-mode-badge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/85 text-neutral-900">
+                    ⚡ Local Sync Active
+                </span>
+                <button onclick="simulateIncomingOrder()" class="bg-neutral-950 hover:bg-neutral-800 text-[#F8CB46] font-extrabold text-[11px] px-3 py-1 rounded-full flex items-center gap-1 shadow-xs active:scale-95 transition">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                    <span>Simulate Order</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ========================================================= -->
+        <!-- 3. 4-TAB NAVIGATION BAR (Orders, Catalog, Controls, Earn) -->
+        <!-- ========================================================= -->
+        <nav class="bg-white border-b border-neutral-200 px-2 py-2 grid grid-cols-4 gap-1 sticky top-[102px] z-20 shadow-2xs">
+            <button onclick="switchMainSection('orders')" id="main-tab-orders" class="py-2 px-1 rounded-xl text-[11px] font-extrabold bg-[#0C831F] text-white flex flex-col items-center justify-center gap-0.5 transition">
+                <div class="flex items-center gap-1">
+                    <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
+                    <span>Orders</span>
+                    <span id="pending-count-pill" class="bg-[#F8CB46] text-neutral-950 text-[9px] font-black px-1.5 rounded-full">0</span>
+                </div>
+                <span class="text-[9px] opacity-85 font-medium">ఆర్డర్లు</span>
+            </button>
+
+            <button onclick="switchMainSection('catalog')" id="main-tab-catalog" class="py-2 px-1 rounded-xl text-[11px] font-bold text-neutral-600 hover:bg-neutral-100 flex flex-col items-center justify-center gap-0.5 transition">
+                <div class="flex items-center gap-1">
+                    <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+                    <span>Items</span>
+                    <span id="catalog-count-pill" class="bg-neutral-200 text-neutral-800 text-[9px] font-black px-1.5 rounded-full">0</span>
+                </div>
+                <span class="text-[9px] text-neutral-400 font-medium">ఐటమ్స్ & పిక్స్</span>
+            </button>
+
+            <button onclick="switchMainSection('controls')" id="main-tab-controls" class="py-2 px-1 rounded-xl text-[11px] font-bold text-neutral-600 hover:bg-neutral-100 flex flex-col items-center justify-center gap-0.5 transition">
+                <div class="flex items-center gap-1">
+                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                    <span>Controls</span>
+                </div>
+                <span class="text-[9px] text-neutral-400 font-medium">గ్రామాలు & ధరలు</span>
+            </button>
+
+            <button onclick="switchMainSection('earnings')" id="main-tab-earnings" class="py-2 px-1 rounded-xl text-[11px] font-bold text-neutral-600 hover:bg-neutral-100 flex flex-col items-center justify-center gap-0.5 transition">
+                <div class="flex items-center gap-1">
+                    <i data-lucide="indian-rupee" class="w-3.5 h-3.5"></i>
+                    <span>Earnings</span>
+                </div>
+                <span class="text-[9px] text-neutral-400 font-medium">ఆదాయం</span>
+            </button>
+        </nav>
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: LIVE ORDERS & DISPATCH (Auto, Bike, Parcel, Print) -->
+        <!-- ========================================================= -->
+        <main id="section-orders" class="flex-1 p-3.5 space-y-3 pb-20">
+            <!-- Service Filter Pills (Strictly NO Cabs) -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                <button onclick="setOrderFilter('ALL')" data-filter="ALL" class="order-filter-btn bg-neutral-900 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-full shrink-0">All Active</button>
+                <button onclick="setOrderFilter('Grocery')" data-filter="Grocery" class="order-filter-btn bg-white text-neutral-700 border border-neutral-200 text-[11px] font-bold px-3 py-1.5 rounded-full shrink-0">🛒 Grocery</button>
+                <button onclick="setOrderFilter('Rides')" data-filter="Rides" class="order-filter-btn bg-white text-neutral-700 border border-neutral-200 text-[11px] font-bold px-3 py-1.5 rounded-full shrink-0">🛺 Auto / 🏍️ Bike</button>
+                <button onclick="setOrderFilter('ParcelPrint')" data-filter="ParcelPrint" class="order-filter-btn bg-white text-neutral-700 border border-neutral-200 text-[11px] font-bold px-3 py-1.5 rounded-full shrink-0">📦 Parcel & 🖨️ Print</button>
+                <button onclick="setOrderFilter('Completed')" data-filter="Completed" class="order-filter-btn bg-white text-neutral-700 border border-neutral-200 text-[11px] font-bold px-3 py-1.5 rounded-full shrink-0">✅ Completed</button>
+            </div>
+
+            <!-- Orders List -->
+            <div id="orders-container" class="space-y-3"></div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: CATALOG & ITEMS MANAGER (Add / Edit / Remove + Pic)-->
+        <!-- ========================================================= -->
+        <main id="section-catalog" class="hidden flex-1 p-3.5 space-y-3.5 pb-20">
+            <!-- Top Action Bar: Add New Item + Sync/Export JSON -->
+            <div class="bg-white rounded-2xl border border-neutral-200 p-3.5 shadow-2xs space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-sm font-black text-neutral-900">Store Catalog (కిరాణా ఐటమ్స్)</h2>
+                        <p class="text-[11px] text-neutral-500">Add, edit prices, update photos or remove items</p>
+                    </div>
+                    <button onclick="openItemFormModal()" class="bg-[#0C831F] hover:bg-emerald-800 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm active:scale-95 transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Add Item</span>
+                    </button>
+                </div>
+
+                <!-- Search + Export/Sync JSON Bar -->
+                <div class="flex items-center gap-2 pt-1">
+                    <div class="flex-1 bg-neutral-100 rounded-xl px-3 py-2 flex items-center gap-2">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-neutral-500"></i>
+                        <input id="catalog-search-input" type="text" oninput="renderCatalogItems()" placeholder="Search item name..." class="bg-transparent text-xs font-semibold text-neutral-800 focus:outline-none w-full">
+                    </div>
+                    <button onclick="exportCatalogJSON()" title="Copy / Sync Catalog JSON" class="bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-[11px] font-extrabold px-3 py-2 rounded-xl flex items-center gap-1 shrink-0 active:scale-95 transition">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span>Sync JSON</span>
+                    </button>
+                </div>
+
+                <!-- Category Filter Pills -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
+                    <button onclick="setCatalogCategory('ALL')" data-cat="ALL" class="cat-filter-btn bg-neutral-900 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shrink-0">All</button>
+                    <button onclick="setCatalogCategory('Vegetables & Fruits')" data-cat="Vegetables & Fruits" class="cat-filter-btn bg-neutral-100 text-neutral-700 text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0">🥬 Veg & Fruits</button>
+                    <button onclick="setCatalogCategory('Atta/Rice/Dal')" data-cat="Atta/Rice/Dal" class="cat-filter-btn bg-neutral-100 text-neutral-700 text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0">🌾 Atta/Rice/Dal</button>
+                    <button onclick="setCatalogCategory('Oil/Ghee/Masala')" data-cat="Oil/Ghee/Masala" class="cat-filter-btn bg-neutral-100 text-neutral-700 text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0">🫗 Oil/Masala</button>
+                    <button onclick="setCatalogCategory('Dairy/Bread/Eggs')" data-cat="Dairy/Bread/Eggs" class="cat-filter-btn bg-neutral-100 text-neutral-700 text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0">🥛 Dairy/Eggs</button>
+                    <button onclick="setCatalogCategory('Snacks & Drinks')" data-cat="Snacks & Drinks" class="cat-filter-btn bg-neutral-100 text-neutral-700 text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0">🍟 Snacks</button>
+                    <button onclick="setCatalogCategory('Personal Care & Household')" data-cat="Personal Care & Household" class="cat-filter-btn bg-neutral-100 text-neutral-700 text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0">🧼 Household</button>
+                </div>
+            </div>
+
+            <!-- Product Cards Grid -->
+            <div id="catalog-items-list" class="space-y-2.5"></div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: NTR DISTRICT VILLAGES, RATES, FIREBASE & PIN       -->
+        <!-- ========================================================= -->
+        <main id="section-controls" class="hidden flex-1 p-3.5 space-y-4 pb-20">
+
+            <!-- 1. Service Rate Card Editor -->
+            <section class="bg-white rounded-2xl border border-neutral-200 p-4 shadow-2xs space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-sm font-black text-neutral-900">Service Rate Card (ధరల సెటప్)</h2>
+                        <p class="text-[11px] text-neutral-500">Auto, Bike, Parcel & Print rates for NTR District</p>
+                    </div>
+                    <button onclick="saveRateCard()" class="bg-[#0C831F] text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl shadow-2xs active:scale-95 transition">Save Rates</button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 text-xs">
+                    <div class="bg-neutral-50 p-2.5 rounded-xl border border-neutral-200">
+                        <label class="block text-[10px] font-bold text-neutral-500">🛺 Auto Base Fare (₹)</label>
+                        <input id="rate-auto-base" type="number" class="mt-1 w-full font-black text-sm text-neutral-900 bg-white border border-neutral-200 rounded-lg px-2 py-1">
+                    </div>
+                    <div class="bg-neutral-50 p-2.5 rounded-xl border border-neutral-200">
+                        <label class="block text-[10px] font-bold text-neutral-500">🛺 Auto Per Km (₹)</label>
+                        <input id="rate-auto-km" type="number" class="mt-1 w-full font-black text-sm text-neutral-900 bg-white border border-neutral-200 rounded-lg px-2 py-1">
+                    </div>
+                    <div class="bg-neutral-50 p-2.5 rounded-xl border border-neutral-200">
+                        <label class="block text-[10px] font-bold text-neutral-500">🏍️ Bike Base Fare (₹)</label>
+                        <input id="rate-bike-base" type="number" class="mt-1 w-full font-black text-sm text-neutral-900 bg-white border border-neutral-200 rounded-lg px-2 py-1">
+                    </div>
+                    <div class="bg-neutral-50 p-2.5 rounded-xl border border-neutral-200">
+                        <label class="block text-[10px] font-bold text-neutral-500">🏍️ Bike Per Km (₹)</label>
+                        <input id="rate-bike-km" type="number" class="mt-1 w-full font-black text-sm text-neutral-900 bg-white border border-neutral-200 rounded-lg px-2 py-1">
+                    </div>
+                    <div class="bg-neutral-50 p-2.5 rounded-xl border border-neutral-200">
+                        <label class="block text-[10px] font-bold text-neutral-500">📦 Parcel Base / Per Km (₹)</label>
+                        <div class="flex gap-1 mt-1">
+                            <input id="rate-parcel-base" type="number" placeholder="Base" class="w-1/2 font-black text-sm text-neutral-900 bg-white border border-neutral-200 rounded-lg px-2 py-1">
+                            <input id="rate-parcel-km" type="number" placeholder="/km" class="w-1/2 font-black text-sm text-neutral-900 bg-white border border-neutral-200 rounded-lg px-2 py-1">
+                        </div>
+                    </div>
+                    <div class="bg-neutral-50 p-2.5 rounded-xl border border-neutral-200">
+                        <label class="block text-[10px] font-bold text-neutral-500">🖨️ Print B&W / Color (₹/pg)</label>
+                        <div class="flex gap-1 mt-1">
+                            <input id="rate-print-bw" type="number" placeholder="B&W" class="w-1/2 font-black text-sm text-neutral-900 bg-white border border-neutral-200 rounded-lg px-2 py-1">
+                            <input id="rate-print-color" type="number" placeholder="Color" class="w-1/2 font-black text-sm text-neutral-900 bg-white border border-neutral-200 rounded-lg px-2 py-1">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. NTR District Towns & Villages Coverage -->
+            <section class="bg-white rounded-2xl border border-neutral-200 p-4 shadow-2xs">
+                <div class="flex items-center justify-between mb-2.5">
+                    <div>
+                        <h2 class="text-sm font-black text-neutral-900">NTR District Coverage (గ్రామాలు & పట్టణాలు)</h2>
+                        <p class="text-[11px] text-neutral-500">Toggle active service areas (15 Towns & Villages)</p>
+                    </div>
+                    <span id="active-villages-badge" class="bg-emerald-50 text-[#0C831F] border border-emerald-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full">15 Active</span>
+                </div>
+                <div id="villages-toggle-list" class="grid grid-cols-1 divide-y divide-neutral-100 max-h-72 overflow-y-auto pr-1"></div>
+            </section>
+
+            <!-- 3. Firebase Live Sync Config Box (No code editing needed!) -->
+            <section class="bg-white rounded-2xl border border-neutral-200 p-4 shadow-2xs space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-sm font-black text-neutral-900">Firebase Live Sync (లైవ్ కనెక్షన్)</h2>
+                        <p class="text-[11px] text-neutral-500">Paste your firebaseConfig JSON or snippet here to sync across phones</p>
+                    </div>
+                    <span class="text-lg">🔥</span>
+                </div>
+                <textarea id="firebase-config-textarea" rows="3" placeholder='Paste firebaseConfig { "apiKey": "...", "databaseURL": "..." } here' class="w-full text-[11px] font-mono bg-neutral-50 border border-neutral-200 rounded-xl p-2.5 focus:outline-none focus:border-[#0C831F]"></textarea>
+                <div class="flex items-center gap-2">
+                    <button onclick="saveFirebaseConfigFromUI()" class="flex-1 bg-neutral-950 text-[#F8CB46] text-xs font-extrabold py-2.5 rounded-xl active:scale-95 transition">Connect Firebase</button>
+                    <button onclick="clearFirebaseConfig()" class="bg-neutral-100 text-neutral-600 text-xs font-bold px-3 py-2.5 rounded-xl">Reset</button>
+                </div>
+            </section>
+
+            <!-- 4. Security PIN Change -->
+            <section class="bg-white rounded-2xl border border-neutral-200 p-4 shadow-2xs">
+                <h2 class="text-sm font-black text-neutral-900">Operator Security PIN</h2>
+                <p class="text-[11px] text-neutral-500 mb-2.5">Update your 4-digit Sekhar Admin login PIN</p>
+                <div class="flex gap-2">
+                    <input id="new-pin-input" type="password" maxlength="4" inputmode="numeric" placeholder="New 4-digit PIN" class="flex-1 border border-neutral-300 rounded-xl px-3 py-2 text-xs font-extrabold tracking-widest focus:outline-none focus:border-neutral-900">
+                    <button onclick="updateOperatorPin()" class="bg-[#0C831F] text-white text-xs font-extrabold px-4 py-2 rounded-xl active:scale-95 transition">Update PIN</button>
+                </div>
+            </section>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: DAILY EARNINGS & REVENUE SUMMARY                   -->
+        <!-- ========================================================= -->
+        <main id="section-earnings" class="hidden flex-1 p-3.5 space-y-4 pb-20">
+            <!-- Hero Earnings Card -->
+            <div class="bg-gradient-to-br from-neutral-950 via-neutral-900 to-emerald-950 text-white rounded-2xl p-5 shadow-md">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#F8CB46]">Today's Total Revenue</span>
+                    <span class="bg-white/10 text-emerald-300 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">NTR District</span>
+                </div>
+                <p id="earn-total-amount" class="text-4xl font-black text-white mt-1.5">₹0</p>
+                <p class="text-xs text-neutral-300 mt-1">Sri Varshitha Enterprises • <span id="earn-completed-count" class="font-bold text-[#F8CB46]">0 Completed Orders</span></p>
+
+                <div class="grid grid-cols-2 gap-2.5 mt-4 pt-3.5 border-t border-white/15">
+                    <div class="bg-white/10 rounded-xl p-2.5">
+                        <span class="text-[10px] text-neutral-300 block">💵 Cash Collected</span>
+                        <span id="earn-cash-amount" class="text-base font-black text-[#F8CB46]">₹0</span>
+                    </div>
+                    <div class="bg-white/10 rounded-xl p-2.5">
+                        <span class="text-[10px] text-neutral-300 block">📲 UPI / Online</span>
+                        <span id="earn-upi-amount" class="text-base font-black text-emerald-300">₹0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4-Service Breakdown (Grocery, Auto/Bike Rides, Parcel, Print) -->
+            <div class="bg-white rounded-2xl border border-neutral-200 p-4 shadow-2xs space-y-2.5">
+                <h3 class="text-sm font-black text-neutral-900 mb-1">Service Breakdown (విభాగాల వారీగా)</h3>
+
+                <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-200/80">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">🛒</span>
+                        <div>
+                            <p class="text-xs font-extrabold text-neutral-900">Grocery Store</p>
+                            <p id="earn-grocery-count" class="text-[10px] text-neutral-600">0 completed</p>
+                        </div>
+                    </div>
+                    <span id="earn-grocery-total" class="text-sm font-black text-neutral-900">₹0</span>
+                </div>
+
+                <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-50 border border-emerald-200/80">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">🛺</span>
+                        <div>
+                            <p class="text-xs font-extrabold text-neutral-900">Auto & Bike Rides</p>
+                            <p id="earn-rides-count" class="text-[10px] text-neutral-600">0 completed</p>
+                        </div>
+                    </div>
+                    <span id="earn-rides-total" class="text-sm font-black text-neutral-900">₹0</span>
+                </div>
+
+                <div class="flex items-center justify-between p-3 rounded-xl bg-blue-50 border border-blue-200/80">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">📦</span>
+                        <div>
+                            <p class="text-xs font-extrabold text-neutral-900">Local Parcel</p>
+                            <p id="earn-parcel-count" class="text-[10px] text-neutral-600">0 completed</p>
+                        </div>
+                    </div>
+                    <span id="earn-parcel-total" class="text-sm font-black text-neutral-900">₹0</span>
+                </div>
+
+                <div class="flex items-center justify-between p-3 rounded-xl bg-purple-50 border border-purple-200/80">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">🖨️</span>
+                        <div>
+                            <p class="text-xs font-extrabold text-neutral-900">Instant Print</p>
+                            <p id="earn-print-count" class="text-[10px] text-neutral-600">0 completed</p>
+                        </div>
+                    </div>
+                    <span id="earn-print-total" class="text-sm font-black text-neutral-900">₹0</span>
+                </div>
+            </div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- MODAL 1: ADD / EDIT PRODUCT ITEM + PHOTO UPLOAD           -->
+        <!-- ========================================================= -->
+        <div id="item-form-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-end justify-center">
+            <div class="bg-white w-full max-w-[460px] rounded-t-3xl p-5 animate-slide-up max-h-[92vh] flex flex-col">
+                <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+                    <div>
+                        <h3 id="item-modal-title" class="text-base font-black text-neutral-900">Add New Store Item</h3>
+                        <p class="text-[11px] text-neutral-500">Upload photo from camera/gallery or enter image URL</p>
+                    </div>
+                    <button onclick="closeModal('item-form-modal')" class="w-8 h-8 rounded-full bg-neutral-100 flex items-center justify-center">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <form onsubmit="saveCatalogItem(event)" class="overflow-y-auto space-y-3.5 py-3 flex-1 pr-0.5">
+                    <input type="hidden" id="edit-item-id" value="">
+
+                    <!-- Live Photo Preview & Upload Controls -->
+                    <div class="bg-[#F4F6FB] rounded-2xl p-3 border border-neutral-200 flex items-center gap-3.5">
+                        <div id="item-photo-preview-box" class="w-20 h-20 rounded-2xl bg-white border border-neutral-200 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
+                            <span class="text-3xl">🛒</span>
+                        </div>
+                        <div class="flex-1 space-y-2">
+                            <label class="w-full bg-[#0C831F] hover:bg-emerald-800 text-white text-xs font-extrabold py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs active:scale-95 transition">
+                                <i data-lucide="camera" class="w-4 h-4"></i>
+                                <span>Camera / Gallery Photo</span>
+                                <input id="item-photo-file" type="file" accept="image/*" onchange="handleItemPhotoUpload(this)" class="hidden">
+                            </label>
+                            <input id="item-photo-url" type="text" oninput="handleItemPhotoUrlInput(this.value)" placeholder="Or paste image URL (https://...)" class="w-full text-[11px] bg-white border border-neutral-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#0C831F]">
+                        </div>
+                    </div>
+
+                    <!-- Quick Preset Icons / Emojis if no photo selected -->
+                    <div>
+                        <label class="block text-[10px] font-bold text-neutral-500 mb-1">Or tap a quick icon preset:</label>
+                        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                            <button type="button" onclick="setPresetEmoji('🌾')" class="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-amber-100 text-base shrink-0">🌾</button>
+                            <button type="button" onclick="setPresetEmoji('🫗')" class="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-amber-100 text-base shrink-0">🫗</button>
+                            <button type="button" onclick="setPresetEmoji('🥛')" class="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-amber-100 text-base shrink-0">🥛</button>
+                            <button type="button" onclick="setPresetEmoji('🍅')" class="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-amber-100 text-base shrink-0">🍅</button>
+                            <button type="button" onclick="setPresetEmoji('🧅')" class="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-amber-100 text-base shrink-0">🧅</button>
+                            <button type="button" onclick="setPresetEmoji('🥔')" class="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-amber-100 text-base shrink-0">🥔</button>
+                            <button type="button" onclick="setPresetEmoji('🍞')" class="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-amber-100 text-base shrink-0">🍞</button>
+                            <button type="button" onclick="setPresetEmoji('🥚')" class="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-amber-100 text-base shrink-0">🥚</button>
+                            <button type="button" onclick="setPresetEmoji('☕')" class="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-amber-100 text-base shrink-0">☕</button>
+                            <button type="button" onclick="setPresetEmoji('🥤')" class="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-amber-100 text-base shrink-0">🥤</button>
+                            <button type="button" onclick="setPresetEmoji('🧼')" class="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-amber-100 text-base shrink-0">🧼</button>
+                            <button type="button" onclick="setPresetEmoji('📓')" class="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-amber-100 text-base shrink-0">📓</button>
+                        </div>
+                    </div>
+
+                    <!-- Item Name -->
+                    <div>
+                        <label class="block text-[11px] font-bold text-neutral-700 mb-1">Item Name (ఐటమ్ పేరు) *</label>
+                        <input id="item-name-input" type="text" required placeholder="e.g., Sona Masoori Steam Rice" class="w-full text-xs font-bold border border-neutral-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#0C831F]">
+                    </div>
+
+                    <!-- Category & Weight/Unit -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-neutral-700 mb-1">Category *</label>
+                            <select id="item-category-input" class="w-full text-xs font-bold border border-neutral-300 rounded-xl px-2.5 py-2.5 bg-white focus:outline-none focus:border-[#0C831F]">
+                                <option value="Vegetables & Fruits">Vegetables & Fruits</option>
+                                <option value="Atta/Rice/Dal">Atta/Rice/Dal</option>
+                                <option value="Oil/Ghee/Masala">Oil/Ghee/Masala</option>
+                                <option value="Dairy/Bread/Eggs">Dairy/Bread/Eggs</option>
+                                <option value="Snacks & Drinks">Snacks & Drinks</option>
+                                <option value="Personal Care & Household">Personal Care & Household</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-neutral-700 mb-1">Weight / Unit *</label>
+                            <input id="item-unit-input" type="text" required placeholder="e.g., 1 kg, 500 ml, 1 pc" class="w-full text-xs font-bold border border-neutral-300 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#0C831F]">
+                        </div>
+                    </div>
+
+                    <!-- Selling Price & MRP -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-neutral-700 mb-1">Selling Price (₹) *</label>
+                            <input id="item-price-input" type="number" min="1" required placeholder="e.g., 325" class="w-full text-sm font-black border border-neutral-300 rounded-xl px-3 py-2 focus:outline-none focus:border-[#0C831F]">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-neutral-700 mb-1">MRP (₹) (Optional)</label>
+                            <input id="item-mrp-input" type="number" min="1" placeholder="e.g., 390" class="w-full text-sm font-bold border border-neutral-300 rounded-xl px-3 py-2 focus:outline-none focus:border-[#0C831F]">
+                        </div>
+                    </div>
+
+                    <!-- In-Stock Status -->
+                    <div class="bg-neutral-50 rounded-xl p-3 border border-neutral-200 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-extrabold text-neutral-900">In-Stock Availability</p>
+                            <p class="text-[10px] text-neutral-500">Show as available to NTR District customers</p>
+                        </div>
+                        <input id="item-stock-checkbox" type="checkbox" checked class="w-5 h-5 accent-[#0C831F]">
+                    </div>
+
+                    <button type="submit" class="w-full bg-[#0C831F] hover:bg-emerald-800 text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-md active:scale-98 transition">
+                        Save Product to Catalog
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- MODAL 2: CUSTOM CONFIRMATION MODAL (No browser confirm()) -->
+        <!-- ========================================================= -->
+        <div id="confirm-delete-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+            <div class="bg-white w-full max-w-[340px] rounded-3xl p-5 text-center space-y-3 shadow-2xl">
+                <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                    <i data-lucide="trash-2" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-base font-black text-neutral-900">Remove Item?</h3>
+                <p id="confirm-delete-text" class="text-xs text-neutral-600">Are you sure you want to remove this product from your catalog?</p>
+                <div class="grid grid-cols-2 gap-2.5 pt-2">
+                    <button onclick="closeModal('confirm-delete-modal')" class="py-2.5 rounded-xl bg-neutral-100 text-neutral-800 text-xs font-extrabold">Cancel</button>
+                    <button id="confirm-delete-btn" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold shadow-sm">Yes, Delete</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="admin-toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-neutral-950 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl z-50 flex items-center gap-2 border border-neutral-800 max-w-[92%]">
+            <span class="w-2 h-2 rounded-full bg-[#F8CB46] shrink-0"></span>
+            <span id="admin-toast-text">Notification</span>
+        </div>
+
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT LOGIC                                          -->
+    <!-- ========================================================= -->
+    <script>
+        // =====================================================================
+        // DEFAULT DATA (15 NTR District Towns/Villages, Rates, Catalog, Orders)
+        // =====================================================================
+        const DEFAULT_VILLAGES = [
+            { name: "Vijayawada", telugu: "విజయవాడ", active: true },
+            { name: "Nandigama", telugu: "నందిగామ", active: true },
+            { name: "Jaggaiahpeta", telugu: "జగ్గయ్యపేట", active: true },
+            { name: "Tiruvuru", telugu: "తిరువూరు", active: true },
+            { name: "Mylavaram", telugu: "మైలవరం", active: true },
+            { name: "Kanchikacherla", telugu: "కంచికచర్ల", active: true },
+            { name: "Ibrahimpatnam", telugu: "ఇబ్రహీంపట్నం", active: true },
+            { name: "Kondapalli", telugu: "కొండపల్లి", active: true },
+            { name: "Veerullapadu", telugu: "వీరుళ్ళపాడు", active: true },
+            { name: "Chandarlapadu", telugu: "చందర్లపాడు", active: true },
+            { name: "Penuganchiprolu", telugu: "పెనుగంచిప్రోలు", active: true },
+            { name: "Vatsavai", telugu: "వత్సవాయి", active: true },
+            { name: "Gampalagudem", telugu: "గంపలగూడెం", active: true },
+            { name: "A. Konduru", telugu: "ఎ. కొండూరు", active: true },
+            { name: "Reddigudem", telugu: "రెడ్డిగూడెం", active: true }
+        ];
+
+        const DEFAULT_RATES = {
+            autoBase: 30,
+            autoPerKm: 12,
+            bikeBase: 20,
+            bikePerKm: 7,
+            parcelBase: 35,
+            parcelPerKm: 9,
+            printBw: 3,
+            printColor: 10
+        };
+
+        const DEFAULT_CATALOG = [
+            { id: 101, name: "Sona Masoori Steam Rice", category: "Atta/Rice/Dal", unit: "5 kg", price: 325, mrp: 390, inStock: true, image: "", emoji: "🌾" },
+            { id: 102, name: "Freedom Refined Sunflower Oil", category: "Oil/Ghee/Masala", unit: "1 L", price: 138, mrp: 165, inStock: true, image: "", emoji: "🫗" },
+            { id: 103, name: "Sangam Fresh Toned Milk", category: "Dairy/Bread/Eggs", unit: "500 ml", price: 28, mrp: 30, inStock: true, image: "", emoji: "🥛" },
+            { id: 104, name: "Farm Fresh Local Tomatoes", category: "Vegetables & Fruits", unit: "1 kg", price: 32, mrp: 45, inStock: true, image: "", emoji: "🍅" },
+            { id: 105, name: "Aashirvaad Shudh Chakki Atta", category: "Atta/Rice/Dal", unit: "5 kg", price: 245, mrp: 285, inStock: true, image: "", emoji: "🫓" },
+            { id: 106, name: "Toor Dal (Kandi Pappu)", category: "Atta/Rice/Dal", unit: "1 kg", price: 158, mrp: 185, inStock: true, image: "", emoji: "🍲" },
+            { id: 107, name: "Lay's India's Magic Masala", category: "Snacks & Drinks", unit: "50 g", price: 20, mrp: 20, inStock: true, image: "", emoji: "🥔" },
+            { id: 108, name: "Surf Excel Easy Wash Detergent", category: "Personal Care & Household", unit: "1 kg", price: 128, mrp: 150, inStock: true, image: "", emoji: "🧼" }
+        ];
+
+        const INITIAL_ORDERS = [
+            {
+                id: "CHP-304",
+                type: "Grocery",
+                customerName: "Ramesh Naidu",
+                phone: "9848011223",
+                town: "Nandigama",
+                pickup: "Sri Varshitha Enterprises Store, Nandigama",
+                drop: "Main Road, Near Bus Stand, Nandigama, NTR District",
+                details: "Sona Masoori Rice (5kg) x1, Sangam Milk x2, Tomatoes (1kg) x1",
+                amount: 413,
+                paymentMode: "UPI",
+                status: "New Request",
+                timestamp: "2 mins ago"
+            },
+            {
+                id: "CHP-303",
+                type: "Auto Ride",
+                customerName: "Kavitha Devi",
+                phone: "9963044556",
+                town: "Kanchikacherla",
+                pickup: "Kanchikacherla NH-65 Junction",
+                drop: "Nandigama Government Hospital, NTR District",
+                details: "3-Seater Auto Ride • 14.2 km",
+                amount: 165,
+                paymentMode: "Cash",
+                status: "Accepted",
+                timestamp: "8 mins ago"
+            },
+            {
+                id: "CHP-302",
+                type: "Print",
+                customerName: "Suresh Babu",
+                phone: "9440177889",
+                town: "Mylavaram",
+                pickup: "Sri Varshitha Print Hub, Mylavaram",
+                drop: "College Road, Mylavaram, NTR District",
+                details: "Degree_Project_Report.pdf • 10 Pages x 2 Copies (Color, A4)",
+                amount: 210,
+                paymentMode: "UPI",
+                status: "Packed / Printed",
+                timestamp: "15 mins ago"
+            },
+            {
+                id: "CHP-301",
+                type: "Bike Ride",
+                customerName: "Anusha Rao",
+                phone: "9177088990",
+                town: "Ibrahimpatnam",
+                pickup: "Ibrahimpatnam Ring Center",
+                drop: "Kondapalli Fort Road, NTR District",
+                details: "Single Rider Bike Taxi • 6.5 km",
+                amount: 65,
+                paymentMode: "Cash",
+                status: "Completed",
+                timestamp: "40 mins ago"
+            }
+        ];
+
+        // =====================================================================
+        // APP STATE & STORAGE
+        // =====================================================================
+        let appState = {
+            pin: localStorage.getItem("chipo_admin_pin") || "1234",
+            enteredPin: "",
+            isOnline: JSON.parse(localStorage.getItem("chipo_admin_online") ?? "true"),
+            orderFilter: "ALL",
+            catalogCategory: "ALL",
+            orders: JSON.parse(localStorage.getItem("chipo_admin_orders")) || INITIAL_ORDERS,
+            catalog: JSON.parse(localStorage.getItem("chipo_admin_catalog")) || DEFAULT_CATALOG,
+            villages: JSON.parse(localStorage.getItem("chipo_admin_villages")) || DEFAULT_VILLAGES,
+            rates: JSON.parse(localStorage.getItem("chipo_admin_rates")) || DEFAULT_RATES,
+            tempItemImage: "",
+            tempItemEmoji: "🛒"
+        };
+
+        let firebaseDb = null;
+        let isFirebaseLive = false;
+
+        function persistState() {
+            try {
+                localStorage.setItem("chipo_admin_orders", JSON.stringify(appState.orders));
+                localStorage.setItem("chipo_admin_catalog", JSON.stringify(appState.catalog));
+                localStorage.setItem("chipo_admin_villages", JSON.stringify(appState.villages));
+                localStorage.setItem("chipo_admin_rates", JSON.stringify(appState.rates));
+                localStorage.setItem("chipo_admin_online", JSON.stringify(appState.isOnline));
+            } catch (e) {
+                showAdminToast("Storage almost full — try smaller product images.");
+            }
+        }
+
+        // =====================================================================
+        // INITIALIZATION & FIREBASE CONNECTION
+        // =====================================================================
+        window.onload = function () {
+            lucide.createIcons();
+            document.getElementById("pin-hint-label").textContent = appState.pin;
+            updateDutyUI();
+            renderOrders();
+            renderCatalogItems();
+            renderControls();
+            renderEarnings();
+            initStoredFirebase();
+        };
+
+        function initStoredFirebase() {
+            const raw = localStorage.getItem("chipo_firebase_config");
+            if (!raw) return;
+            document.getElementById("firebase-config-textarea").value = raw;
+            try {
+                const cfg = JSON.parse(raw);
+                if (cfg.apiKey && cfg.databaseURL) {
+                    if (!firebase.apps.length) firebase.initializeApp(cfg);
+                    firebaseDb = firebase.database();
+                    isFirebaseLive = true;
+                    const badge = document.getElementById("db-mode-badge");
+                    badge.textContent = "🟢 Firebase Live Sync";
+                    badge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#0C831F] text-white";
+                    attachFirebaseListeners();
+                }
+            } catch (err) {
+                console.warn("Saved Firebase config parse warning:", err);
+            }
+        }
+
+        function saveFirebaseConfigFromUI() {
+            let raw = document.getElementById("firebase-config-textarea").value.trim();
+            if (!raw) {
+                showAdminToast("Please paste your firebaseConfig code first.");
+                return;
+            }
+            // Extract JSON object if user pasted full `const firebaseConfig = { ... };`
+            const match = raw.match(/\{[\s\S]*\}/);
+            if (match) {
+                // Convert JS unquoted keys to valid JSON keys if needed
+                let jsonLike = match[0]
+                    .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+                    .replace(/'/g, '"')
+                    .replace(/,\s*}/g, '}');
+                try {
+                    const parsed = JSON.parse(jsonLike);
+                    localStorage.setItem("chipo_firebase_config", JSON.stringify(parsed));
+                    initStoredFirebase();
+                    syncCatalogToFirebase();
+                    showAdminToast("Firebase connected! Live sync enabled.");
+                } catch (e) {
+                    showAdminToast("Invalid config format. Paste valid JSON keys.");
+                }
+            }
+        }
+
+        function clearFirebaseConfig() {
+            localStorage.removeItem("chipo_firebase_config");
+            document.getElementById("firebase-config-textarea").value = "";
+            isFirebaseLive = false;
+            firebaseDb = null;
+            const badge = document.getElementById("db-mode-badge");
+            badge.textContent = "⚡ Local Sync Active";
+            badge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/85 text-neutral-900";
+            showAdminToast("Switched back to Local Sync mode.");
+        }
+
+        function attachFirebaseListeners() {
+            if (!firebaseDb) return;
+            let initialLoad = true;
+            firebaseDb.ref("orders").on("value", (snap) => {
+                const val = snap.val();
+                if (val) {
+                    const list = Object.keys(val).map(k => ({ firebaseKey: k, ...val[k] })).reverse();
+                    if (!initialLoad && list.length > appState.orders.length) {
+                        playOrderAlertSound();
+                        showAdminToast("🔔 New Live Order Received!");
+                    }
+                    appState.orders = list;
+                    persistState();
+                    renderOrders();
+                    renderEarnings();
+                }
+                initialLoad = false;
+            });
+        }
+
+        function syncCatalogToFirebase() {
+            if (isFirebaseLive && firebaseDb) {
+                firebaseDb.ref("catalog").set(appState.catalog);
+            }
+        }
+
+        // =====================================================================
+        // 1. 4-DIGIT PIN LOCK SCREEN
+        // =====================================================================
+        function enterPinDigit(digit) {
+            if (appState.enteredPin.length >= 4) return;
+            appState.enteredPin += digit;
+            updatePinDots();
+
+            if (appState.enteredPin.length === 4) {
+                setTimeout(() => {
+                    if (appState.enteredPin === appState.pin) {
+                        document.getElementById("pin-lock-screen").classList.add("hidden");
+                        appState.enteredPin = "";
+                        updatePinDots();
+                        showAdminToast("Welcome, Sekhar! ChiPo Admin unlocked.");
+                    } else {
+                        const dotsWrap = document.getElementById("pin-dots");
+                        dotsWrap.classList.add("animate-shake");
+                        document.getElementById("pin-error-msg").textContent = "Wrong PIN. Try again.";
+                        setTimeout(() => {
+                            dotsWrap.classList.remove("animate-shake");
+                            appState.enteredPin = "";
+                            updatePinDots();
+                        }, 450);
+                    }
+                }, 120);
+            }
+        }
+
+        function backspacePin() {
+            appState.enteredPin = appState.enteredPin.slice(0, -1);
+            document.getElementById("pin-error-msg").textContent = "";
+            updatePinDots();
+        }
+
+        function clearPinInput() {
+            appState.enteredPin = "";
+            document.getElementById("pin-error-msg").textContent = "";
+            updatePinDots();
+        }
+
+        function updatePinDots() {
+            document.querySelectorAll(".pin-dot").forEach((dot, idx) => {
+                if (idx < appState.enteredPin.length) {
+                    dot.classList.remove("border-neutral-600", "bg-transparent");
+                    dot.classList.add("border-[#F8CB46]", "bg-[#F8CB46]", "scale-110");
+                } else {
+                    dot.classList.add("border-neutral-600", "bg-transparent");
+                    dot.classList.remove("border-[#F8CB46]", "bg-[#F8CB46]", "scale-110");
+                }
+            });
+        }
+
+        function lockAdminApp() {
+            appState.enteredPin = "";
+            updatePinDots();
+            document.getElementById("pin-lock-screen").classList.remove("hidden");
+        }
+
+        function updateOperatorPin() {
+            const val = document.getElementById("new-pin-input").value.trim();
+            if (!/^\d{4}$/.test(val)) {
+                showAdminToast("Enter a valid 4-digit numeric PIN.");
+                return;
+            }
+            appState.pin = val;
+            localStorage.setItem("chipo_admin_pin", val);
+            document.getElementById("pin-hint-label").textContent = val;
+            document.getElementById("new-pin-input").value = "";
+            showAdminToast("Operator PIN updated!");
+        }
+
+        // =====================================================================
+        // 2. DUTY TOGGLE & SOUND ALERT
+        // =====================================================================
+        function toggleDutyStatus() {
+            appState.isOnline = !appState.isOnline;
+            persistState();
+            updateDutyUI();
+            if (isFirebaseLive && firebaseDb) {
+                firebaseDb.ref("operatorStatus").set({ online: appState.isOnline, updatedAt: Date.now() });
+            }
+            showAdminToast(appState.isOnline ? "Store & Fleet ONLINE for NTR District" : "Store & Fleet OFFLINE");
+        }
+
+        function updateDutyUI() {
+            const btn = document.getElementById("duty-toggle-btn");
+            const dot = document.getElementById("duty-dot");
+            const label = document.getElementById("duty-label");
+
+            if (appState.isOnline) {
+                btn.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#0C831F] text-white text-[11px] font-extrabold shadow-xs transition active:scale-95";
+                dot.className = "w-2 h-2 rounded-full bg-emerald-200 animate-pulse";
+                label.textContent = "ONLINE";
+            } else {
+                btn.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold shadow-xs transition active:scale-95";
+                dot.className = "w-2 h-2 rounded-full bg-white";
+                label.textContent = "OFFLINE";
+            }
+        }
+
+        function playOrderAlertSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+                [880, 1174.66].forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = "triangle";
+                    osc.frequency.setValueAtTime(freq, now + i * 0.18);
+                    gain.gain.setValueAtTime(0.001, now + i * 0.18);
+                    gain.gain.exponentialRampToValueAtTime(0.32, now + i * 0.18 + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.45);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + i * 0.18);
+                    osc.stop(now + i * 0.18 + 0.48);
+                });
+            } catch (e) {
+                console.warn("Audio blocked until tap:", e);
+            }
+        }
+
+        // =====================================================================
+        // 3. TAB NAVIGATION
+        // =====================================================================
+        function switchMainSection(section) {
+            ["orders", "catalog", "controls", "earnings"].forEach(s => {
+                document.getElementById(`section-${s}`).classList.add("hidden");
+                const tab = document.getElementById(`main-tab-${s}`);
+                tab.classList.remove("bg-[#0C831F]", "text-white", "font-extrabold");
+                tab.classList.add("text-neutral-600", "font-bold");
+            });
+
+            document.getElementById(`section-${section}`).classList.remove("hidden");
+            const activeTab = document.getElementById(`main-tab-${section}`);
+            activeTab.classList.remove("text-neutral-600", "font-bold");
+            activeTab.classList.add("bg-[#0C831F]", "text-white", "font-extrabold");
+
+            if (section === "catalog") renderCatalogItems();
+            if (section === "controls") renderControls();
+            if (section === "earnings") renderEarnings();
+        }
+
+        // =====================================================================
+        // 4. TAB 1: LIVE ORDERS & DISPATCH
+        // =====================================================================
+        function setOrderFilter(filter) {
+            appState.orderFilter = filter;
+            document.querySelectorAll(".order-filter-btn").forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.className = "order-filter-btn bg-neutral-900 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-full shrink-0";
+                } else {
+                    btn.className = "order-filter-btn bg-white text-neutral-700 border border-neutral-200 text-[11px] font-bold px-3 py-1.5 rounded-full shrink-0";
+                }
+            });
+            renderOrders();
+        }
+
+        function getNextActionConfig(order) {
+            const isStoreOrder = order.type === "Grocery" || order.type === "Print";
+            if (isStoreOrder) {
+                if (order.status === "New Request") return { label: "Accept Order", next: "Accepted", color: "bg-[#0C831F] hover:bg-emerald-800 text-white" };
+                if (order.status === "Accepted") return { label: "Packed / Printed", next: "Packed / Printed", color: "bg-[#F8CB46] hover:bg-amber-400 text-neutral-950" };
+                if (order.status === "Packed / Printed") return { label: "Out for Delivery", next: "Out for Delivery", color: "bg-blue-600 hover:bg-blue-700 text-white" };
+                if (order.status === "Out for Delivery") return { label: "Mark Delivered ✓", next: "Completed", color: "bg-neutral-950 text-[#F8CB46]" };
+            } else {
+                if (order.status === "New Request") return { label: "Accept Ride/Parcel", next: "Accepted", color: "bg-[#0C831F] hover:bg-emerald-800 text-white" };
+                if (order.status === "Accepted") return { label: "Reached Pickup", next: "Reached Pickup", color: "bg-[#F8CB46] hover:bg-amber-400 text-neutral-950" };
+                if (order.status === "Reached Pickup") return { label: "Trip Started", next: "Trip Started", color: "bg-blue-600 hover:bg-blue-700 text-white" };
+                if (order.status === "Trip Started") return { label: "Mark Completed ✓", next: "Completed", color: "bg-neutral-950 text-[#F8CB46]" };
+            }
+            return null;
+        }
+
+        function advanceOrderStatus(orderId) {
+            const idx = appState.orders.findIndex(o => o.id === orderId);
+            if (idx === -1) return;
+            const order = appState.orders[idx];
+            const action = getNextActionConfig(order);
+            if (!action) return;
+
+            order.status = action.next;
+            persistState();
+            if (isFirebaseLive && firebaseDb && order.firebaseKey) {
+                firebaseDb.ref(`orders/${order.firebaseKey}/status`).set(action.next);
+            }
+            renderOrders();
+            renderEarnings();
+            showAdminToast(`Order #${order.id} ➔ ${action.next}`);
+        }
+
+        function renderOrders() {
+            const container = document.getElementById("orders-container");
+            const activeCount = appState.orders.filter(o => o.status !== "Completed").length;
+            document.getElementById("pending-count-pill").textContent = activeCount;
+
+            const filtered = appState.orders.filter(o => {
+                if (appState.orderFilter === "Completed") return o.status === "Completed";
+                if (o.status === "Completed") return false;
+                if (appState.orderFilter === "ALL") return true;
+                if (appState.orderFilter === "Rides") return o.type === "Auto Ride" || o.type === "Bike Ride";
+                if (appState.orderFilter === "ParcelPrint") return o.type === "Parcel" || o.type === "Print";
+                return o.type === appState.orderFilter;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-neutral-200 p-8 text-center space-y-2">
+                        <p class="text-3xl">📭</p>
+                        <p class="text-sm font-extrabold text-neutral-800">No orders in "${appState.orderFilter}"</p>
+                        <p class="text-xs text-neutral-500">Tap "Simulate Order" in the yellow header to test an incoming request.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const badgeStyles = {
+                "Grocery": "bg-amber-100 text-amber-950 border-amber-300",
+                "Auto Ride": "bg-emerald-100 text-emerald-950 border-emerald-300",
+                "Bike Ride": "bg-teal-100 text-teal-950 border-teal-300",
+                "Parcel": "bg-blue-100 text-blue-950 border-blue-300",
+                "Print": "bg-purple-100 text-purple-950 border-purple-300"
+            };
+            const icons = { "Grocery": "🛒", "Auto Ride": "🛺", "Bike Ride": "🏍️", "Parcel": "📦", "Print": "🖨️" };
+
+            container.innerHTML = filtered.map(order => {
+                const isNew = order.status === "New Request";
+                const action = getNextActionConfig(order);
+                const badgeClass = badgeStyles[order.type] || "bg-neutral-100 text-neutral-800";
+                const mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(order.pickup + ", Andhra Pradesh")}&destination=${encodeURIComponent(order.drop + ", Andhra Pradesh")}&travelmode=driving`;
+
+                return `
+                    <div class="bg-white rounded-2xl border-2 ${isNew ? "border-[#F8CB46] new-order-pulse" : "border-neutral-200"} p-4 shadow-2xs space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${badgeClass}">
+                                    ${icons[order.type] || "⚡"} ${order.type}
+                                </span>
+                                <span class="text-xs font-black text-neutral-900">#${order.id}</span>
+                                <span class="text-[10px] font-semibold text-neutral-400">• ${order.timestamp}</span>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span class="text-base font-black text-neutral-900 block leading-none">₹${order.amount}</span>
+                                <span class="inline-block mt-1 text-[9px] font-extrabold px-1.5 py-0.5 rounded ${order.paymentMode === "UPI" ? "bg-emerald-50 text-[#0C831F] border border-emerald-200" : "bg-amber-50 text-amber-900 border border-amber-200"}">
+                                    ${order.paymentMode}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="bg-neutral-50 rounded-xl p-2.5 border border-neutral-200/80 flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-extrabold text-neutral-900">${order.customerName} <span class="text-[#0C831F] font-bold">• ${order.town}</span></p>
+                                <p class="text-[11px] text-neutral-600 font-medium mt-0.5">📞 +91 ${order.phone}</p>
+                            </div>
+                            <a href="tel:+91${order.phone}" class="bg-[#0C831F] hover:bg-emerald-800 text-white text-xs font-extrabold px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-2xs shrink-0 active:scale-95 transition">
+                                <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
+                                <span>Call</span>
+                            </a>
+                        </div>
+
+                        <div class="space-y-1.5 text-xs">
+                            <div class="flex items-start gap-2">
+                                <span class="w-2 h-2 rounded-full bg-[#0C831F] mt-1.5 shrink-0"></span>
+                                <p class="text-neutral-700"><span class="font-bold text-neutral-900">Pickup:</span> ${order.pickup}</p>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="w-2 h-2 rounded-full bg-rose-500 mt-1.5 shrink-0"></span>
+                                <p class="text-neutral-700"><span class="font-bold text-neutral-900">Drop:</span> ${order.drop}</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl px-3 py-2 text-[11px] font-semibold text-neutral-800">
+                            ${order.details}
+                        </div>
+
+                        <div class="pt-2 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg ${order.status === "Completed" ? "bg-emerald-100 text-[#0C831F]" : "bg-neutral-100 text-neutral-700"}">
+                                    ${order.status}
+                                </span>
+                                <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl flex items-center gap-1 transition">
+                                    <i data-lucide="navigation" class="w-3 h-3"></i>
+                                    <span>Maps</span>
+                                </a>
+                            </div>
+
+                            ${action ? `
+                                <button onclick="advanceOrderStatus('${order.id}')" class="${action.color} text-xs font-extrabold px-4 py-2 rounded-xl shadow-xs active:scale-95 transition ml-auto">
+                                    ${action.label}
+                                </button>
+                            ` : `<span class="text-xs font-extrabold text-[#0C831F]">✓ Settled</span>`}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            lucide.createIcons();
+        }
+
+        function simulateIncomingOrder() {
+            const samples = [
+                { type: "Grocery", customerName: "Prasad Varma", phone: "9849055667", town: "Jaggaiahpeta", pickup: "Sri Varshitha Store, Jaggaiahpeta", drop: "Chillakallu Road, Jaggaiahpeta, NTR District", details: "Freedom Oil (1L) x2, Toor Dal (1kg) x1, Atta (5kg) x1", amount: 679, paymentMode: "UPI" },
+                { type: "Auto Ride", customerName: "Lakshmi Narayana", phone: "9391022448", town: "Vijayawada", pickup: "Benz Circle, Vijayawada", drop: "Ibrahimpatnam Ring Center, NTR District", details: "3-Seater Auto Ride • 16.0 km", amount: 210, paymentMode: "Cash" },
+                { type: "Parcel", customerName: "Kiran Kumar", phone: "9701233445", town: "Tiruvuru", pickup: "NTR Circle, Tiruvuru", drop: "Mylavaram Bus Complex, NTR District", details: "Urgent Medical & Document Box (< 2kg)", amount: 140, paymentMode: "UPI" },
+                { type: "Bike Ride", customerName: "Harish Chowdary", phone: "9000199887", town: "Veerullapadu", pickup: "Veerullapadu Village Center", drop: "Kanchikacherla Junction, NTR District", details: "Single Rider Bike Taxi • 9.5 km", amount: 85, paymentMode: "Cash" },
+                { type: "Print", customerName: "Divya Sree", phone: "9550311229", town: "Penuganchiprolu", pickup: "Sri Varshitha Print Hub, Nandigama", drop: "Penuganchiprolu Temple Street, NTR District", details: "Land_Records_PDF.pdf • 8 Pages x 3 Copies (B&W)", amount: 82, paymentMode: "Cash" }
+            ];
+            const pick = samples[Math.floor(Math.random() * samples.length)];
+            const newOrder = {
+                id: "CHP-" + Math.floor(305 + Math.random() * 690),
+                ...pick,
+                status: "New Request",
+                timestamp: "Just now"
+            };
+            appState.orders.unshift(newOrder);
+            persistState();
+            if (isFirebaseLive && firebaseDb) firebaseDb.ref("orders").push(newOrder);
+            playOrderAlertSound();
+            switchMainSection("orders");
+            setOrderFilter("ALL");
+            showAdminToast(`🔔 New ${newOrder.type} order from ${newOrder.town}!`);
+        }
+
+        // =====================================================================
+        // 5. TAB 2: CATALOG & ITEMS MANAGER (ADD / EDIT / REMOVE + PHOTO)
+        // =====================================================================
+        function setCatalogCategory(cat) {
+            appState.catalogCategory = cat;
+            document.querySelectorAll(".cat-filter-btn").forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = "cat-filter-btn bg-neutral-900 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shrink-0";
+                } else {
+                    btn.className = "cat-filter-btn bg-neutral-100 text-neutral-700 text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0";
+                }
+            });
+            renderCatalogItems();
+        }
+
+        function renderCatalogItems() {
+            const listEl = document.getElementById("catalog-items-list");
+            const query = (document.getElementById("catalog-search-input")?.value || "").trim().toLowerCase();
+            document.getElementById("catalog-count-pill").textContent = appState.catalog.length;
+
+            const filtered = appState.catalog.filter(item => {
+                const matchCat = appState.catalogCategory === "ALL" || item.category === appState.catalogCategory;
+                const matchSearch = !query || item.name.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-neutral-200 p-8 text-center space-y-2">
+                        <p class="text-3xl">🛍️</p>
+                        <p class="text-sm font-extrabold text-neutral-800">No items found</p>
+                        <p class="text-xs text-neutral-500">Tap "+ Add Item" above to add new products with photos.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(item => {
+                const thumbHtml = item.image
+                    ? `<img src="${item.image}" alt="${item.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover"><div style="display:none" class="w-full h-full items-center justify-center text-3xl">${item.emoji || "🛒"}</div>`
+                    : `<span class="text-3xl">${item.emoji || "🛒"}</span>`;
+
+                return `
+                    <div class="bg-white rounded-2xl border border-neutral-200 p-3 shadow-2xs flex items-center gap-3">
+                        <!-- Product Photo / Thumbnail -->
+                        <div class="w-16 h-16 rounded-2xl bg-[#F4F6FB] border border-neutral-200/80 flex items-center justify-center overflow-hidden shrink-0 relative">
+                            ${thumbHtml}
+                        </div>
+
+                        <!-- Info & Quick Inline Price -->
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[9px] font-bold bg-neutral-100 text-neutral-600 px-1.5 py-0.5 rounded truncate">${item.category}</span>
+                                <span class="text-[10px] font-bold text-neutral-500">• ${item.unit}</span>
+                            </div>
+                            <h3 class="text-xs font-extrabold text-neutral-900 truncate mt-0.5">${item.name}</h3>
+
+                            <div class="flex items-center gap-2 mt-1.5">
+                                <div class="flex items-center bg-neutral-100 rounded-lg px-1.5 py-0.5 border border-neutral-200">
+                                    <span class="text-[10px] font-bold text-neutral-500 mr-0.5">₹</span>
+                                    <input type="number" value="${item.price}" onchange="quickUpdateItemPrice(${item.id}, this.value)" class="w-12 text-xs font-black text-neutral-900 bg-transparent focus:outline-none">
+                                </div>
+                                ${item.mrp && item.mrp > item.price ? `<span class="text-[10px] text-neutral-400 line-through">₹${item.mrp}</span>` : ""}
+
+                                <button onclick="toggleItemStock(${item.id})" class="ml-auto text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${item.inStock ? "bg-emerald-50 text-[#0C831F] border-emerald-300" : "bg-rose-50 text-rose-600 border-rose-300"}">
+                                    ${item.inStock ? "In Stock" : "Out of Stock"}
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Edit & Delete Buttons -->
+                        <div class="flex flex-col gap-1.5 shrink-0 border-l border-neutral-100 pl-2">
+                            <button onclick="openItemFormModal(${item.id})" title="Edit Item & Photo" class="w-8 h-8 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 flex items-center justify-center active:scale-90 transition">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="promptDeleteItem(${item.id})" title="Remove Item" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center active:scale-90 transition">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            lucide.createIcons();
+        }
+
+        // Open Add / Edit Modal
+        function openItemFormModal(itemId = null) {
+            const modal = document.getElementById("item-form-modal");
+            const titleEl = document.getElementById("item-modal-title");
+            document.getElementById("item-photo-file").value = "";
+
+            if (itemId) {
+                const item = appState.catalog.find(i => i.id === itemId);
+                if (!item) return;
+                titleEl.textContent = "Edit Store Item & Photo";
+                document.getElementById("edit-item-id").value = item.id;
+                document.getElementById("item-name-input").value = item.name;
+                document.getElementById("item-category-input").value = item.category;
+                document.getElementById("item-unit-input").value = item.unit;
+                document.getElementById("item-price-input").value = item.price;
+                document.getElementById("item-mrp-input").value = item.mrp || "";
+                document.getElementById("item-stock-checkbox").checked = item.inStock;
+                document.getElementById("item-photo-url").value = item.image && !item.image.startsWith("data:") ? item.image : "";
+                appState.tempItemImage = item.image || "";
+                appState.tempItemEmoji = item.emoji || "🛒";
+            } else {
+                titleEl.textContent = "Add New Store Item";
+                document.getElementById("edit-item-id").value = "";
+                document.getElementById("item-name-input").value = "";
+                document.getElementById("item-category-input").value = "Vegetables & Fruits";
+                document.getElementById("item-unit-input").value = "";
+                document.getElementById("item-price-input").value = "";
+                document.getElementById("item-mrp-input").value = "";
+                document.getElementById("item-stock-checkbox").checked = true;
+                document.getElementById("item-photo-url").value = "";
+                appState.tempItemImage = "";
+                appState.tempItemEmoji = "🛒";
+            }
+
+            updatePhotoPreviewBox();
+            modal.classList.remove("hidden");
+            lucide.createIcons();
+        }
+
+        // Client-side Canvas Photo Compression (Max 320px width, JPEG 0.75)
+        function handleItemPhotoUpload(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const maxW = 320;
+                    const scale = img.width > maxW ? maxW / img.width : 1;
+                    const canvas = document.createElement("canvas");
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    appState.tempItemImage = canvas.toDataURL("image/jpeg", 0.75);
+                    document.getElementById("item-photo-url").value = "";
+                    updatePhotoPreviewBox();
+                    showAdminToast("Photo compressed & ready!");
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleItemPhotoUrlInput(url) {
+            appState.tempItemImage = url.trim();
+            updatePhotoPreviewBox();
+        }
+
+        function setPresetEmoji(emoji) {
+            appState.tempItemEmoji = emoji;
+            appState.tempItemImage = "";
+            document.getElementById("item-photo-url").value = "";
+            updatePhotoPreviewBox();
+        }
+
+        function updatePhotoPreviewBox() {
+            const box = document.getElementById("item-photo-preview-box");
+            if (appState.tempItemImage) {
+                box.innerHTML = `<img src="${appState.tempItemImage}" alt="Preview" class="w-full h-full object-cover">`;
+            } else {
+                box.innerHTML = `<span class="text-3xl">${appState.tempItemEmoji}</span>`;
+            }
+        }
+
+        function saveCatalogItem(event) {
+            event.preventDefault();
+            const editId = document.getElementById("edit-item-id").value;
+            const name = document.getElementById("item-name-input").value.trim();
+            const category = document.getElementById("item-category-input").value;
+            const unit = document.getElementById("item-unit-input").value.trim();
+            const price = Number(document.getElementById("item-price-input").value);
+            const mrp = Number(document.getElementById("item-mrp-input").value) || price;
+            const inStock = document.getElementById("item-stock-checkbox").checked;
+
+            if (!name || !unit || price <= 0) {
+                showAdminToast("Please fill all required fields.");
+                return;
+            }
+
+            if (editId) {
+                const idx = appState.catalog.findIndex(i => i.id === Number(editId));
+                if (idx !== -1) {
+                    appState.catalog[idx] = {
+                        ...appState.catalog[idx],
+                        name,
+                        category,
+                        unit,
+                        price,
+                        mrp,
+                        inStock,
+                        image: appState.tempItemImage,
+                        emoji: appState.tempItemEmoji
+                    };
+                }
+                showAdminToast(`Updated "${name}"!`);
+            } else {
+                appState.catalog.unshift({
+                    id: Date.now(),
+                    name,
+                    category,
+                    unit,
+                    price,
+                    mrp,
+                    inStock,
+                    image: appState.tempItemImage,
+                    emoji: appState.tempItemEmoji
+                });
+                showAdminToast(`Added "${name}" to catalog!`);
+            }
+
+            persistState();
+            syncCatalogToFirebase();
+            renderCatalogItems();
+            closeModal("item-form-modal");
+        }
+
+        function quickUpdateItemPrice(id, newVal) {
+            const price = Number(newVal);
+            if (price <= 0) return;
+            const item = appState.catalog.find(i => i.id === id);
+            if (item) {
+                item.price = price;
+                persistState();
+                syncCatalogToFirebase();
+                showAdminToast(`${item.name} price updated to ₹${price}`);
+            }
+        }
+
+        function toggleItemStock(id) {
+            const item = appState.catalog.find(i => i.id === id);
+            if (item) {
+                item.inStock = !item.inStock;
+                persistState();
+                syncCatalogToFirebase();
+                renderCatalogItems();
+                showAdminToast(`${item.name}: ${item.inStock ? "In Stock" : "Out of Stock"}`);
+            }
+        }
+
+        function promptDeleteItem(id) {
+            const item = appState.catalog.find(i => i.id === id);
+            if (!item) return;
+            document.getElementById("confirm-delete-text").textContent = `Remove "${item.name}" from your ChiPo store catalog?`;
+            const confirmBtn = document.getElementById("confirm-delete-btn");
+            confirmBtn.onclick = function () {
+                appState.catalog = appState.catalog.filter(i => i.id !== id);
+                persistState();
+                syncCatalogToFirebase();
+                renderCatalogItems();
+                closeModal("confirm-delete-modal");
+                showAdminToast(`Removed "${item.name}"`);
+            };
+            document.getElementById("confirm-delete-modal").classList.remove("hidden");
+        }
+
+        function exportCatalogJSON() {
+            const jsonStr = JSON.stringify(appState.catalog, null, 2);
+            const tempArea = document.createElement("textarea");
+            tempArea.value = jsonStr;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempArea);
+            syncCatalogToFirebase();
+            showAdminToast(isFirebaseLive ? "Catalog synced to Firebase & copied!" : "Catalog JSON copied to clipboard!");
+        }
+
+        // =====================================================================
+        // 6. TAB 3: NTR DISTRICT CONTROLS (RATES & 15 TOWNS/VILLAGES)
+        // =====================================================================
+        function renderControls() {
+            document.getElementById("rate-auto-base").value = appState.rates.autoBase;
+            document.getElementById("rate-auto-km").value = appState.rates.autoPerKm;
+            document.getElementById("rate-bike-base").value = appState.rates.bikeBase;
+            document.getElementById("rate-bike-km").value = appState.rates.bikePerKm;
+            document.getElementById("rate-parcel-base").value = appState.rates.parcelBase;
+            document.getElementById("rate-parcel-km").value = appState.rates.parcelPerKm || 9;
+            document.getElementById("rate-print-bw").value = appState.rates.printBw;
+            document.getElementById("rate-print-color").value = appState.rates.printColor;
+
+            const vList = document.getElementById("villages-toggle-list");
+            const activeCount = appState.villages.filter(v => v.active).length;
+            document.getElementById("active-villages-badge").textContent = `${activeCount} / ${appState.villages.length} Active`;
+
+            vList.innerHTML = appState.villages.map((v, idx) => `
+                <div class="py-2.5 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-extrabold text-neutral-900">${v.name} <span class="text-neutral-500 font-medium">(${v.telugu})</span></p>
+                        <p class="text-[10px] ${v.active ? "text-[#0C831F] font-bold" : "text-rose-500"}">${v.active ? "Service Active" : "Paused"}</p>
+                    </div>
+                    <button onclick="toggleVillage(${idx})" class="w-11 h-6 rounded-full p-0.5 transition ${v.active ? "bg-[#0C831F]" : "bg-neutral-300"}">
+                        <span class="block w-5 h-5 rounded-full bg-white shadow transform transition ${v.active ? "translate-x-5" : "translate-x-0"}"></span>
+                    </button>
+                </div>
+            `).join("");
+        }
+
+        function toggleVillage(idx) {
+            appState.villages[idx].active = !appState.villages[idx].active;
+            persistState();
+            if (isFirebaseLive && firebaseDb) firebaseDb.ref("villages").set(appState.villages);
+            renderControls();
+            showAdminToast(`${appState.villages[idx].name} ${appState.villages[idx].active ? "enabled" : "paused"}`);
+        }
+
+        function saveRateCard() {
+            appState.rates = {
+                autoBase: Number(document.getElementById("rate-auto-base").value) || 30,
+                autoPerKm: Number(document.getElementById("rate-auto-km").value) || 12,
+                bikeBase: Number(document.getElementById("rate-bike-base").value) || 20,
+                bikePerKm: Number(document.getElementById("rate-bike-km").value) || 7,
+                parcelBase: Number(document.getElementById("rate-parcel-base").value) || 35,
+                parcelPerKm: Number(document.getElementById("rate-parcel-km").value) || 9,
+                printBw: Number(document.getElementById("rate-print-bw").value) || 3,
+                printColor: Number(document.getElementById("rate-print-color").value) || 10
+            };
+            persistState();
+            if (isFirebaseLive && firebaseDb) firebaseDb.ref("rateCard").set(appState.rates);
+            showAdminToast("NTR District Service Rates saved!");
+        }
+
+        // =====================================================================
+        // 7. TAB 4: DAILY EARNINGS & REVENUE SUMMARY
+        // =====================================================================
+        function renderEarnings() {
+            const completed = appState.orders.filter(o => o.status === "Completed");
+            let total = 0, cash = 0, upi = 0;
+            let grocTotal = 0, grocCount = 0;
+            let rideTotal = 0, rideCount = 0;
+            let parcelTotal = 0, parcelCount = 0;
+            let printTotal = 0, printCount = 0;
+
+            completed.forEach(o => {
+                const amt = Number(o.amount) || 0;
+                total += amt;
+                if (o.paymentMode === "UPI") upi += amt;
+                else cash += amt;
+
+                if (o.type === "Grocery") { grocTotal += amt; grocCount++; }
+                else if (o.type === "Auto Ride" || o.type === "Bike Ride") { rideTotal += amt; rideCount++; }
+                else if (o.type === "Parcel") { parcelTotal += amt; parcelCount++; }
+                else if (o.type === "Print") { printTotal += amt; printCount++; }
+            });
+
+            document.getElementById("earn-total-amount").textContent = `₹${total}`;
+            document.getElementById("earn-completed-count").textContent = `${completed.length} Completed Order${completed.length === 1 ? "" : "s"}`;
+            document.getElementById("earn-cash-amount").textContent = `₹${cash}`;
+            document.getElementById("earn-upi-amount").textContent = `₹${upi}`;
+
+            document.getElementById("earn-grocery-count").textContent = `${grocCount} completed`;
+            document.getElementById("earn-grocery-total").textContent = `₹${grocTotal}`;
+
+            document.getElementById("earn-rides-count").textContent = `${rideCount} completed`;
+            document.getElementById("earn-rides-total").textContent = `₹${rideTotal}`;
+
+            document.getElementById("earn-parcel-count").textContent = `${parcelCount} completed`;
+            document.getElementById("earn-parcel-total").textContent = `₹${parcelTotal}`;
+
+            document.getElementById("earn-print-count").textContent = `${printCount} completed`;
+            document.getElementById("earn-print-total").textContent = `₹${printTotal}`;
+        }
+
+        // Modal & Toast Helpers
+        function closeModal(id) {
+            document.getElementById(id).classList.add("hidden");
+        }
+
+        let adminToastTimer;
+        function showAdminToast(msg) {
+            const el = document.getElementById("admin-toast");
+            document.getElementById("admin-toast-text").textContent = msg;
+            el.classList.remove("hidden");
+            clearTimeout(adminToastTimer);
+            adminToastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+        }
+    </script>
+</body>
+</html>
+```
