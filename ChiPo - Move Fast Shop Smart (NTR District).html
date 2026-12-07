@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ChiPo - Move Fast Shop Smart | NTR District</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Telugu -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Telugu:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Telugu', sans-serif;
+            background-color: #E5E7EB;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Hide scrollbars for horizontal carousels */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Blinkit Signature Top Gradient */
+        .chipo-header-gradient {
+            background: linear-gradient(180deg, #FCE28B 0%, #FDF2C7 55%, #FFFFFF 100%);
+        }
+        .chipo-profile-gradient {
+            background: linear-gradient(180deg, #FBE28A 0%, #FEF6D8 65%, #F8F9FA 100%);
+        }
+        /* Animated Route Path for Live Map Simulation */
+        @keyframes dashMove {
+            to {
+                stroke-dashoffset: -24;
+            }
+        }
+        .route-dash {
+            stroke-dasharray: 6, 6;
+            animation: dashMove 1s linear infinite;
+        }
+        @keyframes pulseRing {
+            0% { transform: scale(0.8); opacity: 0.9; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+        .pulse-marker::before {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 9999px;
+            background-color: #0C831F;
+            animation: pulseRing 1.6s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        /* Smooth slide-up modal */
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="flex justify-center min-h-screen">
+
+    <!-- Mobile App Shell Container (Full screen on mobile, centered phone frame on desktop) -->
+    <div id="app-shell" class="w-full max-w-[450px] bg-white min-h-screen shadow-2xl relative flex flex-col overflow-x-hidden pb-20">
+
+        <!-- ========================================================= -->
+        <!-- TOP MODE SWITCHER BAR (Customer App vs Sekhar Operator)   -->
+        <!-- ========================================================= -->
+        <div class="bg-neutral-900 text-white px-3.5 py-1.5 flex items-center justify-between text-[11px] sticky top-0 z-50">
+            <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="font-semibold tracking-wide text-amber-300">ChiPo</span>
+                <span class="text-neutral-400">• Sri Varshitha Enterprises</span>
+            </div>
+            <button onclick="toggleAppMode()" id="mode-toggle-btn" class="bg-amber-400 text-neutral-950 font-bold px-2.5 py-0.5 rounded-full text-[10px] flex items-center gap-1 shadow active:scale-95 transition">
+                <i data-lucide="shield-check" class="w-3 h-3"></i>
+                <span id="mode-toggle-text">Operator Mode (Sekhar)</span>
+            </button>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- CUSTOMER APP VIEW                                         -->
+        <!-- ========================================================= -->
+        <div id="customer-view" class="flex-1 flex flex-col">
+
+            <!-- STICKY / GRADIENT HEADER (Visible on Home, Rides, Categories, Print) -->
+            <header id="main-header" class="chipo-header-gradient pt-3 pb-2 px-4 sticky top-[28px] z-30 transition-all">
+                <!-- Delivery Time & Wallet / Profile Row -->
+                <div class="flex items-start justify-between">
+                    <div onclick="openLocationModal()" class="cursor-pointer group flex-1 pr-2">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-neutral-800">ChiPo in</span>
+                            <span class="bg-neutral-900 text-amber-300 text-[9px] font-bold px-1.5 py-0.5 rounded">move fast shop smart</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                            <h1 class="text-[22px] font-black text-neutral-900 leading-none tracking-tight">15-30 minutes</h1>
+                        </div>
+                        <div class="flex items-center gap-1 mt-1 text-xs font-semibold text-neutral-800 truncate">
+                            <span class="font-extrabold text-neutral-950">HOME</span>
+                            <span>-</span>
+                            <span id="selected-location-label" class="truncate">Nandigama, NTR District</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-neutral-900 shrink-0 group-hover:translate-y-0.5 transition"></i>
+                        </div>
+                    </div>
+
+                    <!-- Right Actions: Wallet & Profile -->
+                    <div class="flex items-center gap-2 pt-1 shrink-0">
+                        <button onclick="openWalletModal()" class="relative bg-white/95 border border-amber-200 rounded-full w-9 h-9 flex items-center justify-center shadow-sm active:scale-95 transition" title="ChiPo Cash Wallet">
+                            <i data-lucide="wallet" class="w-4 h-4 text-emerald-700"></i>
+                            <span id="wallet-badge" class="absolute -bottom-1.5 bg-neutral-900 text-amber-300 text-[9px] font-extrabold px-1.5 rounded-full leading-tight">₹100</span>
+                        </button>
+                        <button onclick="switchBottomTab('profile')" class="bg-white/95 border border-amber-200 rounded-full w-9 h-9 flex items-center justify-center shadow-sm active:scale-95 transition" title="Account & Profile">
+                            <i data-lucide="user" class="w-4 h-4 text-neutral-800"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Rounded Search Bar -->
+                <div class="mt-3 relative">
+                    <div class="bg-white rounded-xl shadow-sm border border-neutral-200/80 flex items-center px-3 py-2.5 gap-2.5">
+                        <i data-lucide="search" class="w-4 h-4 text-neutral-500 shrink-0"></i>
+                        <input id="global-search-input" type="text" oninput="handleSearch(this.value)" placeholder='Search "groceries, auto ride, parcel, print"' class="w-full text-xs font-medium text-neutral-800 placeholder-neutral-400 focus:outline-none bg-transparent">
+                        <button onclick="showToast('Voice Search ready! Speak in Telugu or English.')" class="pl-2 border-l border-neutral-200 text-neutral-600 hover:text-neutral-900">
+                            <i data-lucide="mic" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Service Switcher Tabs (Exclusively ChiPo services: Grocery, Auto, Bike, Parcel, Print) -->
+                <div class="mt-3 flex items-center justify-between gap-1 overflow-x-auto no-scrollbar border-b border-black/5">
+                    <button onclick="selectServiceTab('grocery')" id="srv-tab-grocery" class="srv-tab active flex flex-col items-center min-w-[66px] pb-2 border-b-2 border-neutral-900 text-neutral-900 transition">
+                        <div class="w-7 h-7 rounded-lg bg-amber-100/80 flex items-center justify-center mb-0.5">
+                            <i data-lucide="shopping-basket" class="w-4 h-4 text-neutral-900"></i>
+                        </div>
+                        <span class="text-[11px] font-bold leading-tight">Grocery</span>
+                        <span class="text-[9px] text-neutral-600 font-medium">కిరాణా</span>
+                    </button>
+
+                    <button onclick="selectServiceTab('auto')" id="srv-tab-auto" class="srv-tab flex flex-col items-center min-w-[66px] pb-2 border-b-2 border-transparent text-neutral-600 hover:text-neutral-900 transition">
+                        <div class="w-7 h-7 rounded-lg bg-white/70 flex items-center justify-center mb-0.5">
+                            <i data-lucide="car-front" class="w-4 h-4 text-amber-600"></i>
+                        </div>
+                        <span class="text-[11px] font-bold leading-tight">Auto Ride</span>
+                        <span class="text-[9px] text-neutral-500 font-medium">ఆటో రైడ్</span>
+                    </button>
+
+                    <button onclick="selectServiceTab('bike')" id="srv-tab-bike" class="srv-tab flex flex-col items-center min-w-[66px] pb-2 border-b-2 border-transparent text-neutral-600 hover:text-neutral-900 transition">
+                        <div class="w-7 h-7 rounded-lg bg-white/70 flex items-center justify-center mb-0.5">
+                            <i data-lucide="bike" class="w-4 h-4 text-emerald-700"></i>
+                        </div>
+                        <span class="text-[11px] font-bold leading-tight">Bike Ride</span>
+                        <span class="text-[9px] text-neutral-500 font-medium">బైక్ రైడ్</span>
+                    </button>
+
+                    <button onclick="selectServiceTab('parcel')" id="srv-tab-parcel" class="srv-tab flex flex-col items-center min-w-[66px] pb-2 border-b-2 border-transparent text-neutral-600 hover:text-neutral-900 transition">
+                        <div class="w-7 h-7 rounded-lg bg-white/70 flex items-center justify-center mb-0.5">
+                            <i data-lucide="package" class="w-4 h-4 text-blue-600"></i>
+                        </div>
+                        <span class="text-[11px] font-bold leading-tight">Parcel</span>
+                        <span class="text-[9px] text-neutral-500 font-medium">పార్శిల్</span>
+                    </button>
+
+                    <button onclick="selectServiceTab('print')" id="srv-tab-print" class="srv-tab flex flex-col items-center min-w-[66px] pb-2 border-b-2 border-transparent text-neutral-600 hover:text-neutral-900 transition">
+                        <div class="w-7 h-7 rounded-lg bg-white/70 flex items-center justify-center mb-0.5 relative">
+                            <i data-lucide="printer" class="w-4 h-4 text-purple-600"></i>
+                            <span class="absolute -top-1 -right-2 bg-rose-500 text-white text-[8px] font-extrabold px-1 rounded-full">FAST</span>
+                        </div>
+                        <span class="text-[11px] font-bold leading-tight">Print</span>
+                        <span class="text-[9px] text-neutral-500 font-medium">ప్రింట్</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- ===================================================== -->
+            <!-- TAB 1: HOME / GROCERY & QUICK SERVICES VIEW           -->
+            <!-- ===================================================== -->
+            <main id="page-home" class="px-4 pt-3 space-y-5">
+
+                <!-- Search Filter Result Banner (Hidden unless searching) -->
+                <div id="search-results-section" class="hidden space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-extrabold text-neutral-900">Search Results</h2>
+                        <button onclick="clearSearch()" class="text-xs font-bold text-emerald-700">Clear</button>
+                    </div>
+                    <div id="search-results-grid" class="grid grid-cols-2 gap-3"></div>
+                </div>
+
+                <!-- Default Home Content -->
+                <div id="home-default-content" class="space-y-5">
+
+                    <!-- Promotional Horizontal Cards (Blinkit Screenshot Style) -->
+                    <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                        <!-- Card 1 -->
+                        <div onclick="selectServiceTab('grocery')" class="min-w-[142px] rounded-2xl p-3 bg-gradient-to-b from-amber-100 to-amber-50 border border-amber-200/80 flex flex-col justify-between cursor-pointer active:scale-95 transition">
+                            <span class="self-start bg-white text-amber-800 text-[9px] font-extrabold px-2 py-0.5 rounded-full shadow-xs">NTR District</span>
+                            <div class="my-2">
+                                <p class="text-xs font-extrabold text-neutral-900 leading-tight">Fresh Groceries</p>
+                                <p class="text-[10px] text-neutral-600 mt-0.5">15-30 min doorstep</p>
+                            </div>
+                            <div class="text-2xl self-end">🥬🥛</div>
+                        </div>
+
+                        <!-- Card 2 -->
+                        <div onclick="selectServiceTab('auto')" class="min-w-[142px] rounded-2xl p-3 bg-gradient-to-b from-emerald-100 to-teal-50 border border-emerald-200/80 flex flex-col justify-between cursor-pointer active:scale-95 transition">
+                            <span class="self-start bg-emerald-700 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full">Zero Surge</span>
+                            <div class="my-2">
+                                <p class="text-xs font-extrabold text-neutral-900 leading-tight">Auto & Bike Ride</p>
+                                <p class="text-[10px] text-neutral-600 mt-0.5">Village to Town fast</p>
+                            </div>
+                            <div class="text-2xl self-end">🛺🏍️</div>
+                        </div>
+
+                        <!-- Card 3 -->
+                        <div onclick="selectServiceTab('print')" class="min-w-[142px] rounded-2xl p-3 bg-gradient-to-b from-purple-100 to-indigo-50 border border-purple-200/80 flex flex-col justify-between cursor-pointer active:scale-95 transition">
+                            <span class="self-start bg-purple-700 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full">Instant Print</span>
+                            <div class="my-2">
+                                <p class="text-xs font-extrabold text-neutral-900 leading-tight">Print & Parcel</p>
+                                <p class="text-[10px] text-neutral-600 mt-0.5">PDFs & Local Courier</p>
+                            </div>
+                            <div class="text-2xl self-end">🖨️📦</div>
+                        </div>
+                    </div>
+
+                    <!-- Bestsellers Section (2x2 Grouped Preview Cards - Matching Screenshot 28676) -->
+                    <section>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <h2 class="text-[16px] font-extrabold text-neutral-900 tracking-tight">Bestsellers in NTR District</h2>
+                            <span class="text-[11px] font-bold text-emerald-700">బెస్ట్ సెల్లర్స్</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <!-- Group 1: Chips & Namkeen -->
+                            <div onclick="filterByCategory('Snacks & Drinks')" class="bg-[#F4F6FB] rounded-2xl p-2 flex flex-col items-center cursor-pointer active:scale-95 transition">
+                                <div class="grid grid-cols-2 gap-1.5 w-full">
+                                    <div class="bg-white rounded-lg p-1.5 flex items-center justify-center text-lg shadow-2xs">🥔</div>
+                                    <div class="bg-white rounded-lg p-1.5 flex items-center justify-center text-lg shadow-2xs">🥨</div>
+                                    <div class="bg-white rounded-lg p-1.5 flex items-center justify-center text-lg shadow-2xs">🍿</div>
+                                    <div class="bg-white rounded-lg p-1.5 flex items-center justify-center text-lg shadow-2xs">🥜</div>
+                                </div>
+                                <span class="bg-white text-[9px] font-bold text-neutral-600 px-2 py-0.5 rounded-full -mt-2 shadow-2xs border border-neutral-100">+45 more</span>
+                                <p class="text-[11px] font-bold text-neutral-800 text-center leading-tight mt-1.5">Chips &<br>Namkeen</p>
+                            </div>
+
+                            <!-- Group 2: Vegetables & Fruits -->
+                            <div onclick="filterByCategory('Grocery & Kitchen')" class="bg-[#F4F6FB] rounded-2xl p-2 flex flex-col items-center cursor-pointer active:scale-95 transition">
+                                <div class="grid grid-cols-2 gap-1.5 w-full">
+                                    <div class="bg-white rounded-lg p-1.5 flex items-center justify-center text-lg shadow-2xs">🍅</div>
+                                    <div class="bg-white rounded-lg p-1.5 flex items-center justify-center text-lg shadow-2xs">🧅</div>
+                                    <div class="bg-white rounded-lg p-1.5 flex items-center justify-center text-lg shadow-2xs">🥔</div>
+                                    <div class="bg-white rounded-lg p-1.5 flex items-center justify-center text-lg shadow-2xs">🍌</div>
+                                </div>
+                                <span class="bg-white text-[9px] font-bold text-neutral-600 px-2 py-0.5 rounded-full -mt-2 shadow-2xs border border-neutral-100">+60 more</span>
+                                <p class="text-[11px] font-bold text-neutral-800 text-center leading-tight mt-1.5">Vegetables &<br>Fruits</p>
+                            </div>
+
+                            <!-- Group 3: Dairy & Bread -->
+                            <div onclick="filterByCategory('Grocery & Kitchen')" class="bg-[#F4F6FB] rounded-2xl p-2 flex flex-col items-center cursor-pointer active:scale-95 transition">
+                                <div class="grid grid-cols-2 gap-1.5 w-full">
+                                    <div class="bg-white rounded-lg p-1.5 flex items-center justify-center text-lg shadow-2xs">🥛</div>
+                                    <div class="bg-white rounded-lg p-1.5 flex items-center justify-center text-lg shadow-2xs">🍞</div>
+                                    <div class="bg-white rounded-lg p-1.5 flex items-center justify-center text-lg shadow-2xs">🥚</div>
+                                    <div class="bg-white rounded-lg p-1.5 flex items-center justify-center text-lg shadow-2xs">🧈</div>
+                                </div>
+                                <span class="bg-white text-[9px] font-bold text-neutral-600 px-2 py-0.5 rounded-full -mt-2 shadow-2xs border border-neutral-100">+32 more</span>
+                                <p class="text-[11px] font-bold text-neutral-800 text-center leading-tight mt-1.5">Dairy, Bread<br>& Eggs</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Daily Essentials Product Carousel (Blinkit Card Style with ADD buttons) -->
+                    <section>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <div>
+                                <h2 class="text-[16px] font-extrabold text-neutral-900 tracking-tight">Daily Kitchen Needs</h2>
+                                <p class="text-[11px] text-neutral-500">Delivered by Sri Varshitha Enterprises</p>
+                            </div>
+                            <button onclick="switchBottomTab('categories')" class="text-xs font-bold text-emerald-700">See all</button>
+                        </div>
+                        <div id="home-products-carousel" class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </section>
+
+                    <!-- Quick Ride & Local Services Promo Banner -->
+                    <section class="bg-gradient-to-r from-neutral-900 to-neutral-800 rounded-2xl p-4 text-white shadow-md">
+                        <div class="flex items-center justify-between">
+                            <div class="space-y-1 max-w-[65%]">
+                                <span class="bg-amber-400 text-neutral-950 text-[10px] font-extrabold px-2 py-0.5 rounded">NTR DISTRICT EXCLUSIVE</span>
+                                <h3 class="text-base font-extrabold leading-snug pt-1">Need an Auto, Bike Ride or Parcel Delivery?</h3>
+                                <p class="text-[11px] text-neutral-300">Fast point-to-point rides across Vijayawada, Nandigama, Jaggaiahpeta & nearby villages.</p>
+                                <div class="pt-2 flex gap-2">
+                                    <button onclick="selectServiceTab('auto')" class="bg-amber-400 text-neutral-950 font-extrabold text-xs px-3 py-1.5 rounded-lg active:scale-95 transition">Book Ride</button>
+                                    <button onclick="selectServiceTab('parcel')" class="bg-white/15 text-white font-bold text-xs px-3 py-1.5 rounded-lg active:scale-95 transition">Send Parcel</button>
+                                </div>
+                            </div>
+                            <div class="text-5xl">🛺</div>
+                        </div>
+                    </section>
+
+                    <!-- Snacks & Beverages Carousel -->
+                    <section>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <div>
+                                <h2 class="text-[16px] font-extrabold text-neutral-900 tracking-tight">Snacks, Tea & Cold Drinks</h2>
+                                <p class="text-[11px] text-neutral-500">స్నాక్స్ & కూల్ డ్రింక్స్</p>
+                            </div>
+                            <button onclick="switchBottomTab('categories')" class="text-xs font-bold text-emerald-700">See all</button>
+                        </div>
+                        <div id="home-snacks-carousel" class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </section>
+
+                    <!-- Footer Branding (Matching Screenshot 28679) -->
+                    <div class="pt-6 pb-8 text-neutral-300 select-none">
+                        <p class="text-4xl font-black leading-none tracking-tight text-neutral-300">NTR District's<br>fastest app <span class="text-rose-500">♥</span></p>
+                        <div class="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-400 font-semibold">
+                            <span>ChiPo • move fast shop smart</span>
+                            <span>Sri Varshitha Enterprises</span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- ===================================================== -->
+            <!-- TAB 2: RIDES (AUTO / BIKE) & PARCEL BOOKING VIEW      -->
+            <!-- ===================================================== -->
+            <main id="page-rides" class="hidden px-4 pt-3 space-y-4">
+                <!-- Service Sub-Selector Pill -->
+                <div class="bg-[#F4F6FB] p-1 rounded-xl grid grid-cols-3 gap-1">
+                    <button onclick="setRideType('auto')" id="ride-type-auto" class="py-2 rounded-lg text-xs font-extrabold bg-white text-neutral-900 shadow-xs transition">
+                        🛺 Auto Ride
+                    </button>
+                    <button onclick="setRideType('bike')" id="ride-type-bike" class="py-2 rounded-lg text-xs font-bold text-neutral-600 transition">
+                        🏍️ Bike Ride
+                    </button>
+                    <button onclick="setRideType('parcel')" id="ride-type-parcel" class="py-2 rounded-lg text-xs font-bold text-neutral-600 transition">
+                        📦 Parcel
+                    </button>
+                </div>
+
+                <!-- Ride / Parcel Booking Card -->
+                <div class="bg-white rounded-2xl border border-neutral-200 p-4 shadow-xs space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 id="ride-form-title" class="text-base font-extrabold text-neutral-900">Book an Auto Ride (ఆటో రైడ్)</h2>
+                            <p id="ride-form-subtitle" class="text-[11px] text-neutral-500">Comfortable 3-wheeler travel inside NTR District</p>
+                        </div>
+                        <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">5 mins away</span>
+                    </div>
+
+                    <!-- Pickup & Drop Inputs -->
+                    <div class="space-y-2.5 relative">
+                        <div class="flex items-center gap-2.5 bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0"></span>
+                            <div class="flex-1">
+                                <label class="block text-[9px] font-bold uppercase text-neutral-400">Pickup Location (NTR District)</label>
+                                <select id="ride-pickup" onchange="calculateRideFare()" class="w-full text-xs font-bold text-neutral-900 bg-transparent focus:outline-none">
+                                    <!-- Populated with NTR District locations -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2.5 bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span>
+                            <div class="flex-1">
+                                <label class="block text-[9px] font-bold uppercase text-neutral-400">Drop Location (NTR District)</label>
+                                <select id="ride-drop" onchange="calculateRideFare()" class="w-full text-xs font-bold text-neutral-900 bg-transparent focus:outline-none">
+                                    <!-- Populated with NTR District locations -->
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Parcel Extra Details (Shown only when Parcel is selected) -->
+                    <div id="parcel-extra-fields" class="hidden space-y-2.5 pt-1 border-t border-neutral-100">
+                        <div>
+                            <label class="block text-[11px] font-bold text-neutral-700 mb-1">Package Type & Weight</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="selectParcelWeight(this, 'Documents / Keys (< 1kg)')" class="parcel-wt-btn border-2 border-emerald-600 bg-emerald-50 text-emerald-800 rounded-xl p-2 text-[10px] font-bold text-center">📄 Docs / Keys<br>&lt; 1 kg</button>
+                                <button type="button" onclick="selectParcelWeight(this, 'Food / Tiffin Box (1-5kg)')" class="parcel-wt-btn border border-neutral-200 text-neutral-700 rounded-xl p-2 text-[10px] font-bold text-center">🍱 Tiffin / Box<br>1 - 5 kg</button>
+                                <button type="button" onclick="selectParcelWeight(this, 'Groceries / Bag (5-15kg)')" class="parcel-wt-btn border border-neutral-200 text-neutral-700 rounded-xl p-2 text-[10px] font-bold text-center">🛍️ Heavy Bag<br>5 - 15 kg</button>
+                            </div>
+                        </div>
+                        <input id="parcel-receiver" type="text" placeholder="Receiver Name & Mobile Number" class="w-full text-xs border border-neutral-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-600">
+                    </div>
+
+                    <!-- Simulated Live Route & Fare Box -->
+                    <div class="bg-[#F4F6FB] rounded-xl p-3 border border-neutral-200/70">
+                        <div class="flex items-center justify-between text-xs mb-2">
+                            <span class="font-bold text-neutral-700 flex items-center gap-1"><i data-lucide="navigation" class="w-3.5 h-3.5 text-emerald-700"></i> Estimated Distance & Time</span>
+                            <span id="ride-distance-time" class="font-extrabold text-neutral-900">6.4 km • 14 mins</span>
+                        </div>
+                        <!-- Mini Interactive Route Map Preview -->
+                        <div class="bg-emerald-50/70 rounded-lg p-2.5 border border-emerald-200/60 relative overflow-hidden">
+                            <svg class="w-full h-14" viewBox="0 0 300 50">
+                                <path d="M 20 38 Q 95 8, 150 28 T 280 15" fill="none" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round"/>
+                                <path d="M 20 38 Q 95 8, 150 28 T 280 15" fill="none" stroke="#0C831F" stroke-width="3" stroke-linecap="round" class="route-dash"/>
+                                <circle cx="20" cy="38" r="5" fill="#0C831F"/>
+                                <circle cx="280" cy="15" r="5" fill="#E11D48"/>
+                            </svg>
+                            <div class="flex justify-between text-[9px] font-bold text-neutral-600 -mt-1">
+                                <span id="map-start-tag">Pickup</span>
+                                <span class="text-emerald-700">Live NTR Route Active</span>
+                                <span id="map-end-tag">Drop</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-neutral-200">
+                            <div>
+                                <span class="text-[10px] text-neutral-500 block">Total Fare (Cash / ChiPo Wallet)</span>
+                                <span id="ride-fare-amount" class="text-xl font-black text-neutral-900">₹65</span>
+                            </div>
+                            <button onclick="bookRideOrParcel()" id="book-ride-btn" class="bg-[#0C831F] hover:bg-emerald-800 text-white font-extrabold text-xs px-5 py-3 rounded-xl shadow-md active:scale-95 transition">
+                                Confirm Auto Ride
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Popular NTR District Routes Quick Select -->
+                <div class="space-y-2">
+                    <h3 class="text-xs font-extrabold text-neutral-700 uppercase tracking-wider">Popular NTR District Routes</h3>
+                    <div class="grid grid-cols-1 gap-2">
+                        <button onclick="setQuickRoute('Nandigama', 'Kanchikacherla')" class="bg-white border border-neutral-200 rounded-xl p-3 flex items-center justify-between text-left active:scale-98 transition">
+                            <div>
+                                <p class="text-xs font-bold text-neutral-900">Nandigama ➔ Kanchikacherla</p>
+                                <p class="text-[10px] text-neutral-500">NH-65 Highway Route • ~14 km</p>
+                            </div>
+                            <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">Select</span>
+                        </button>
+                        <button onclick="setQuickRoute('Ibrahimpatnam', 'Vijayawada (Benz Circle)')" class="bg-white border border-neutral-200 rounded-xl p-3 flex items-center justify-between text-left active:scale-98 transition">
+                            <div>
+                                <p class="text-xs font-bold text-neutral-900">Ibrahimpatnam ➔ Vijayawada</p>
+                                <p class="text-[10px] text-neutral-500">Fast Commute • ~16 km</p>
+                            </div>
+                            <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">Select</span>
+                        </button>
+                        <button onclick="setQuickRoute('Jaggaiahpeta', 'Penuganchiprolu')" class="bg-white border border-neutral-200 rounded-xl p-3 flex items-center justify-between text-left active:scale-98 transition">
+                            <div>
+                                <p class="text-xs font-bold text-neutral-900">Jaggaiahpeta ➔ Penuganchiprolu</p>
+                                <p class="text-[10px] text-neutral-500">Temple & Town Connect • ~12 km</p>
+                            </div>
+                            <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">Select</span>
+                        </button>
+                    </div>
+                </div>
+            </main>
+
+            <!-- ===================================================== -->
+            <!-- TAB 3: CATEGORIES VIEW (Blinkit Style Grid)           -->
+            <!-- ===================================================== -->
+            <main id="page-categories" class="hidden px-4 pt-3 space-y-5">
+                <!-- Category Filter Pills -->
+                <div class="flex gap-2 overflow-x-auto no-scrollbar">
+                    <button onclick="filterCategoryView('ALL')" class="cat-pill bg-neutral-900 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shrink-0">All Categories</button>
+                    <button onclick="filterCategoryView('Grocery & Kitchen')" class="cat-pill bg-[#F4F6FB] text-neutral-700 text-xs font-bold px-3.5 py-1.5 rounded-full shrink-0">Grocery & Kitchen</button>
+                    <button onclick="filterCategoryView('Snacks & Drinks')" class="cat-pill bg-[#F4F6FB] text-neutral-700 text-xs font-bold px-3.5 py-1.5 rounded-full shrink-0">Snacks & Drinks</button>
+                    <button onclick="filterCategoryView('Household & Personal Care')" class="cat-pill bg-[#F4F6FB] text-neutral-700 text-xs font-bold px-3.5 py-1.5 rounded-full shrink-0">Household & Care</button>
+                </div>
+
+                <!-- Categorized Visual Tiles (Matching Screenshot 28677) -->
+                <div id="category-visual-grids" class="space-y-5">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-neutral-900 mb-2.5">Grocery & Kitchen (కిరాణా & వంటగది)</h2>
+                        <div class="grid grid-cols-4 gap-2">
+                            <div onclick="filterCategoryView('Grocery & Kitchen')" class="flex flex-col items-center cursor-pointer">
+                                <div class="w-full aspect-square bg-[#EDF4F9] rounded-2xl flex items-center justify-center text-2xl">🥬</div>
+                                <span class="text-[10px] font-bold text-neutral-800 text-center mt-1 leading-tight">Vegetables & Fruits</span>
+                            </div>
+                            <div onclick="filterCategoryView('Grocery & Kitchen')" class="flex flex-col items-center cursor-pointer">
+                                <div class="w-full aspect-square bg-[#EDF4F9] rounded-2xl flex items-center justify-center text-2xl">🌾</div>
+                                <span class="text-[10px] font-bold text-neutral-800 text-center mt-1 leading-tight">Atta, Rice & Dal</span>
+                            </div>
+                            <div onclick="filterCategoryView('Grocery & Kitchen')" class="flex flex-col items-center cursor-pointer">
+                                <div class="w-full aspect-square bg-[#EDF4F9] rounded-2xl flex items-center justify-center text-2xl">🫗</div>
+                                <span class="text-[10px] font-bold text-neutral-800 text-center mt-1 leading-tight">Oil, Ghee & Masala</span>
+                            </div>
+                            <div onclick="filterCategoryView('Grocery & Kitchen')" class="flex flex-col items-center cursor-pointer">
+                                <div class="w-full aspect-square bg-[#EDF4F9] rounded-2xl flex items-center justify-center text-2xl">🥛</div>
+                                <span class="text-[10px] font-bold text-neutral-800 text-center mt-1 leading-tight">Dairy, Bread & Eggs</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h2 class="text-sm font-extrabold text-neutral-900 mb-2.5">Snacks & Drinks (స్నాక్స్ & డ్రింక్స్)</h2>
+                        <div class="grid grid-cols-4 gap-2">
+                            <div onclick="filterCategoryView('Snacks & Drinks')" class="flex flex-col items-center cursor-pointer">
+                                <div class="w-full aspect-square bg-[#F4F6FB] rounded-2xl flex items-center justify-center text-2xl">🍟</div>
+                                <span class="text-[10px] font-bold text-neutral-800 text-center mt-1 leading-tight">Chips & Namkeen</span>
+                            </div>
+                            <div onclick="filterCategoryView('Snacks & Drinks')" class="flex flex-col items-center cursor-pointer">
+                                <div class="w-full aspect-square bg-[#F4F6FB] rounded-2xl flex items-center justify-center text-2xl">🍫</div>
+                                <span class="text-[10px] font-bold text-neutral-800 text-center mt-1 leading-tight">Sweets & Chocolates</span>
+                            </div>
+                            <div onclick="filterCategoryView('Snacks & Drinks')" class="flex flex-col items-center cursor-pointer">
+                                <div class="w-full aspect-square bg-[#F4F6FB] rounded-2xl flex items-center justify-center text-2xl">🥤</div>
+                                <span class="text-[10px] font-bold text-neutral-800 text-center mt-1 leading-tight">Drinks & Juices</span>
+                            </div>
+                            <div onclick="filterCategoryView('Snacks & Drinks')" class="flex flex-col items-center cursor-pointer">
+                                <div class="w-full aspect-square bg-[#F4F6FB] rounded-2xl flex items-center justify-center text-2xl">☕</div>
+                                <span class="text-[10px] font-bold text-neutral-800 text-center mt-1 leading-tight">Tea & Coffee</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h2 class="text-sm font-extrabold text-neutral-900 mb-2.5">Household & Personal Care</h2>
+                        <div class="grid grid-cols-4 gap-2">
+                            <div onclick="filterCategoryView('Household & Personal Care')" class="flex flex-col items-center cursor-pointer">
+                                <div class="w-full aspect-square bg-[#EEF7F2] rounded-2xl flex items-center justify-center text-2xl">🧼</div>
+                                <span class="text-[10px] font-bold text-neutral-800 text-center mt-1 leading-tight">Bath & Body</span>
+                            </div>
+                            <div onclick="filterCategoryView('Household & Personal Care')" class="flex flex-col items-center cursor-pointer">
+                                <div class="w-full aspect-square bg-[#EEF7F2] rounded-2xl flex items-center justify-center text-2xl">🧹</div>
+                                <span class="text-[10px] font-bold text-neutral-800 text-center mt-1 leading-tight">Cleaners & Repellents</span>
+                            </div>
+                            <div onclick="filterCategoryView('Household & Personal Care')" class="flex flex-col items-center cursor-pointer">
+                                <div class="w-full aspect-square bg-[#EEF7F2] rounded-2xl flex items-center justify-center text-2xl">📚</div>
+                                <span class="text-[10px] font-bold text-neutral-800 text-center mt-1 leading-tight">Stationery</span>
+                            </div>
+                            <div onclick="filterCategoryView('Household & Personal Care')" class="flex flex-col items-center cursor-pointer">
+                                <div class="w-full aspect-square bg-[#EEF7F2] rounded-2xl flex items-center justify-center text-2xl">🍼</div>
+                                <span class="text-[10px] font-bold text-neutral-800 text-center mt-1 leading-tight">Baby Care</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- All Filtered Products Grid -->
+                <div class="pt-2 border-t border-neutral-100">
+                    <h3 id="cat-products-heading" class="text-sm font-extrabold text-neutral-900 mb-3">All Products</h3>
+                    <div id="categories-products-grid" class="grid grid-cols-2 gap-3">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </main>
+
+            <!-- ===================================================== -->
+            <!-- TAB 4: INSTANT PRINT STORE (Blinkit Print Style)      -->
+            <!-- ===================================================== -->
+            <main id="page-print" class="hidden px-4 pt-3 space-y-4">
+                <div class="bg-gradient-to-br from-purple-50 via-white to-amber-50 rounded-2xl border border-purple-200/80 p-4 shadow-xs">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="bg-purple-700 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">ChiPo Print Store</span>
+                        <span class="text-[11px] font-bold text-emerald-700">⚡ Delivered in 20 mins</span>
+                    </div>
+                    <h2 class="text-lg font-black text-neutral-900 leading-tight">Print Documents & Photos (ప్రింట్ సేవలు)</h2>
+                    <p class="text-xs text-neutral-600 mt-1">Upload PDF, Aadhaar/ID docs, School projects, or Photos. Safe, private & delivered straight to your doorstep in NTR District.</p>
+
+                    <!-- File Upload Box -->
+                    <label class="mt-4 border-2 border-dashed border-purple-300 bg-white rounded-2xl p-5 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-purple-50/40 transition">
+                        <input id="print-file-input" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="handlePrintFileSelect(this)" class="hidden">
+                        <div class="w-12 h-12 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center mb-2">
+                            <i data-lucide="file-up" class="w-6 h-6"></i>
+                        </div>
+                        <p id="print-file-name" class="text-xs font-extrabold text-neutral-900">Tap to Upload PDF / Image / Doc</p>
+                        <p class="text-[10px] text-neutral-500 mt-0.5">Supports PDF, JPG, PNG (Max 25 MB)</p>
+                    </label>
+
+                    <!-- Print Settings -->
+                    <div class="mt-4 space-y-3">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-bold text-neutral-700 mb-1">Print Color</label>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    <button type="button" onclick="setPrintColor('bw')" id="print-color-bw" class="py-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 text-xs font-extrabold">B&W (₹3/pg)</button>
+                                    <button type="button" onclick="setPrintColor('color')" id="print-color-color" class="py-2 rounded-xl border border-neutral-200 bg-white text-neutral-700 text-xs font-bold">Color (₹10/pg)</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-neutral-700 mb-1">Paper Size</label>
+                                <select id="print-paper-size" class="w-full py-2 px-2.5 rounded-xl border border-neutral-200 bg-white text-xs font-bold text-neutral-800 focus:outline-none">
+                                    <option value="A4 Standard">A4 Standard (75 GSM)</option>
+                                    <option value="Photo Glossy">4x6 Glossy Photo</option>
+                                    <option value="Bond Paper">A4 Bond Paper</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="bg-white border border-neutral-200 rounded-xl p-2.5 flex items-center justify-between">
+                                <span class="text-xs font-bold text-neutral-700">Pages</span>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="adjustPrintCount('pages', -1)" class="w-6 h-6 rounded-lg bg-neutral-100 font-extrabold text-sm">-</button>
+                                    <span id="print-pages-val" class="text-xs font-extrabold w-5 text-center">5</span>
+                                    <button type="button" onclick="adjustPrintCount('pages', 1)" class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold text-sm">+</button>
+                                </div>
+                            </div>
+
+                            <div class="bg-white border border-neutral-200 rounded-xl p-2.5 flex items-center justify-between">
+                                <span class="text-xs font-bold text-neutral-700">Copies</span>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="adjustPrintCount('copies', -1)" class="w-6 h-6 rounded-lg bg-neutral-100 font-extrabold text-sm">-</button>
+                                    <span id="print-copies-val" class="text-xs font-extrabold w-5 text-center">1</span>
+                                    <button type="button" onclick="adjustPrintCount('copies', 1)" class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold text-sm">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Total & Order Button -->
+                        <div class="bg-white rounded-xl p-3 border border-neutral-200 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-neutral-500 block">Print Total (+ ₹10 Delivery)</span>
+                                <span id="print-total-price" class="text-lg font-black text-neutral-900">₹25</span>
+                            </div>
+                            <button onclick="submitPrintOrder()" class="bg-[#0C831F] text-white font-extrabold text-xs px-5 py-3 rounded-xl shadow-md active:scale-95 transition">
+                                Order Printouts
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Privacy Assurance Note -->
+                <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-3 flex items-center gap-3">
+                    <i data-lucide="lock" class="w-5 h-5 text-emerald-700 shrink-0"></i>
+                    <p class="text-[11px] text-neutral-600"><strong>100% Secure Printing:</strong> Your files are automatically deleted from Sri Varshitha Enterprises print terminal immediately after delivery.</p>
+                </div>
+            </main>
+
+            <!-- ===================================================== -->
+            <!-- TAB 5: ACCOUNT & PROFILE VIEW (Blinkit Screenshot)    -->
+            <!-- ===================================================== -->
+            <main id="page-profile" class="hidden flex-1 bg-[#F5F6F8]">
+                <!-- Top Profile Gradient Header (Matching Screenshot 28687) -->
+                <div class="chipo-profile-gradient pt-4 pb-5 px-4 text-center relative">
+                    <button onclick="switchBottomTab('home')" class="absolute left-4 top-4 w-8 h-8 rounded-full bg-white shadow-xs flex items-center justify-center">
+                        <i data-lucide="arrow-left" class="w-4 h-4 text-neutral-800"></i>
+                    </button>
+
+                    <div class="w-20 h-20 rounded-full bg-white shadow-md mx-auto flex items-center justify-center border-2 border-amber-200">
+                        <i data-lucide="user" class="w-10 h-10 text-neutral-800"></i>
+                    </div>
+                    <h2 class="text-xl font-black text-neutral-900 mt-2.5">Your account</h2>
+                    <p class="text-xs font-semibold text-neutral-600 mt-0.5">+91 98480 22334 • NTR District</p>
+
+                    <!-- 3 Quick Action Tiles (Your Orders, ChiPo Money, Need Help) -->
+                    <div class="grid grid-cols-3 gap-2.5 mt-4">
+                        <button onclick="openOrderHistoryModal()" class="bg-white rounded-2xl p-3 shadow-2xs border border-neutral-100 flex flex-col items-center gap-1.5 active:scale-95 transition">
+                            <i data-lucide="shopping-bag" class="w-5 h-5 text-amber-600"></i>
+                            <span class="text-[11px] font-bold text-neutral-800">Your orders</span>
+                        </button>
+                        <button onclick="openWalletModal()" class="bg-white rounded-2xl p-3 shadow-2xs border border-neutral-100 flex flex-col items-center gap-1.5 active:scale-95 transition">
+                            <i data-lucide="wallet" class="w-5 h-5 text-emerald-700"></i>
+                            <span class="text-[11px] font-bold text-neutral-800">ChiPo Money</span>
+                        </button>
+                        <button onclick="showToast('Sri Varshitha Enterprises Support: Call +91 98480 11223')" class="bg-white rounded-2xl p-3 shadow-2xs border border-neutral-100 flex flex-col items-center gap-1.5 active:scale-95 transition">
+                            <i data-lucide="message-circle-question" class="w-5 h-5 text-blue-600"></i>
+                            <span class="text-[11px] font-bold text-neutral-800">Need help?</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Profile Menu List Sections (Matching Screenshot 28687 & 28688) -->
+                <div class="px-4 space-y-3.5 pb-8 -mt-1">
+                    <!-- Operator Switch Highlight Card -->
+                    <div onclick="toggleAppMode()" class="bg-white rounded-2xl p-3.5 border-2 border-emerald-600 flex items-center justify-between cursor-pointer shadow-xs active:scale-98 transition">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                                <i data-lucide="radar" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs font-extrabold text-neutral-900">Sekhar's Operator Dashboard</p>
+                                <p class="text-[10px] text-neutral-500">Manage live Grocery, Ride, Parcel & Print orders</p>
+                            </div>
+                        </div>
+                        <span class="bg-[#0C831F] text-white text-[10px] font-extrabold px-2 py-0.5 rounded">OPEN</span>
+                    </div>
+
+                    <!-- Your Information -->
+                    <div class="bg-white rounded-2xl p-3.5 shadow-2xs space-y-3">
+                        <h3 class="text-xs font-extrabold text-neutral-900">Your information</h3>
+                        <button onclick="openLocationModal()" class="w-full flex items-center justify-between py-1 text-left">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="map-pin" class="w-4 h-4 text-neutral-500"></i>
+                                <span class="text-xs font-semibold text-neutral-800">Saved Addresses (NTR District)</span>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-neutral-400"></i>
+                        </button>
+                        <button onclick="openOrderHistoryModal()" class="w-full flex items-center justify-between py-1 text-left border-t border-neutral-100 pt-2.5">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="receipt" class="w-4 h-4 text-neutral-500"></i>
+                                <span class="text-xs font-semibold text-neutral-800">Order & Ride History</span>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-neutral-400"></i>
+                        </button>
+                    </div>
+
+                    <!-- Other Information -->
+                    <div class="bg-white rounded-2xl p-3.5 shadow-2xs space-y-3">
+                        <h3 class="text-xs font-extrabold text-neutral-900">About ChiPo & Operator</h3>
+                        <div class="flex items-start gap-3 py-1">
+                            <i data-lucide="building-2" class="w-4 h-4 text-amber-600 mt-0.5 shrink-0"></i>
+                            <div>
+                                <p class="text-xs font-bold text-neutral-900">Sri Varshitha Enterprises</p>
+                                <p class="text-[11px] text-neutral-500 leading-relaxed mt-0.5">Authorized local super-app partner serving Vijayawada, Nandigama, Jaggaiahpeta, Tiruvuru, Mylavaram, Kanchikacherla & all NTR District villages.</p>
+                            </div>
+                        </div>
+                        <button onclick="showToast('App link copied! Share ChiPo with friends in NTR District.')" class="w-full flex items-center justify-between py-1 text-left border-t border-neutral-100 pt-2.5">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="share-2" class="w-4 h-4 text-neutral-500"></i>
+                                <span class="text-xs font-semibold text-neutral-800">Share ChiPo App</span>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-neutral-400"></i>
+                        </button>
+                    </div>
+                </div>
+            </main>
+
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- SEKHAR'S OPERATOR DASHBOARD VIEW (Order-Receiving App)    -->
+        <!-- ========================================================= -->
+        <div id="operator-view" class="hidden flex-1 bg-neutral-950 text-white flex flex-col">
+            <!-- Operator Top Status Banner -->
+            <div class="bg-gradient-to-r from-emerald-900 to-neutral-900 p-4 border-b border-neutral-800">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold px-2 py-0.5 rounded-full">ONLINE • NTR DISTRICT HUB</span>
+                        <h2 class="text-lg font-black text-white mt-1">Sekhar's Operator Console</h2>
+                        <p class="text-[11px] text-neutral-400">Sri Varshitha Enterprises • Live Dispatch & Fleet Control</p>
+                    </div>
+                    <button onclick="simulateIncomingOrder()" class="bg-amber-400 text-neutral-950 font-extrabold text-[11px] px-3 py-2 rounded-xl shadow active:scale-95 transition">
+                        + Test Order
+                    </button>
+                </div>
+
+                <!-- Live Operator KPIs -->
+                <div class="grid grid-cols-3 gap-2 mt-3.5">
+                    <div class="bg-white/5 border border-white/10 rounded-xl p-2.5">
+                        <span class="text-[10px] text-neutral-400 block">Active Orders</span>
+                        <span id="op-active-count" class="text-lg font-black text-amber-400">2</span>
+                    </div>
+                    <div class="bg-white/5 border border-white/10 rounded-xl p-2.5">
+                        <span class="text-[10px] text-neutral-400 block">Today's Earnings</span>
+                        <span id="op-earnings" class="text-lg font-black text-emerald-400">₹1,480</span>
+                    </div>
+                    <div class="bg-white/5 border border-white/10 rounded-xl p-2.5">
+                        <span class="text-[10px] text-neutral-400 block">NTR Fleet</span>
+                        <span class="text-lg font-black text-white">8 Active</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulated Live Google Maps Route View for Sekhar -->
+            <div class="p-4 border-b border-neutral-800 bg-neutral-900/60">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-extrabold text-neutral-200 flex items-center gap-1.5">
+                        <i data-lucide="map" class="w-4 h-4 text-emerald-400"></i> Live NTR District Dispatch Map
+                    </span>
+                    <span id="op-map-order-id" class="text-[10px] font-bold text-amber-300">Tracking: #CHP-102</span>
+                </div>
+                <div class="bg-[#121D1A] border border-emerald-800/60 rounded-2xl p-3 relative overflow-hidden">
+                    <!-- Stylized Map Grid Lines -->
+                    <svg class="w-full h-36" viewBox="0 0 360 130">
+                        <defs>
+                            <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+                                <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#1E332D" stroke-width="1"/>
+                            </pattern>
+                        </defs>
+                        <rect width="100%" height="100%" fill="url(#grid)" />
+                        <!-- Simulated NH-65 / NTR District Road Network -->
+                        <path d="M 15 105 C 90 95, 130 35, 210 50 S 300 20, 345 30" fill="none" stroke="#334155" stroke-width="7" stroke-linecap="round"/>
+                        <path d="M 15 105 C 90 95, 130 35, 210 50 S 300 20, 345 30" fill="none" stroke="#10B981" stroke-width="3.5" stroke-linecap="round" class="route-dash"/>
+                        <!-- Store / Hub Node -->
+                        <circle cx="45" cy="98" r="7" fill="#FBBF24"/>
+                        <text x="22" y="120" fill="#FDE68A" font-size="9" font-weight="bold">Sri Varshitha Hub</text>
+                        <!-- Moving Rider/Auto Marker -->
+                        <g transform="translate(185, 45)">
+                            <circle cx="0" cy="0" r="10" fill="#10B981" opacity="0.3"/>
+                            <circle cx="0" cy="0" r="5" fill="#34D399"/>
+                        </g>
+                        <!-- Customer Destination Node -->
+                        <circle cx="325" cy="28" r="7" fill="#F43F5E"/>
+                        <text id="op-map-dest-label" x="255" y="16" fill="#FDA4AF" font-size="9" font-weight="bold">Nandigama Drop</text>
+                    </svg>
+                    <div class="flex items-center justify-between text-[11px] text-neutral-300 mt-1 pt-2 border-t border-white/10">
+                        <span id="op-map-status">Rider en route via NH-65 • 4 mins away</span>
+                        <span class="text-emerald-400 font-bold">GPS Live</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Incoming & Active Orders Queue -->
+            <div class="p-4 space-y-3 flex-1 overflow-y-auto">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-neutral-400">Live Order Queue (All Services)</h3>
+                    <span class="text-[10px] text-emerald-400 font-semibold">Auto-syncing</span>
+                </div>
+                <div id="operator-orders-list" class="space-y-3">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- FLOATING CART BAR (Above Bottom Nav when Cart > 0)        -->
+        <!-- ========================================================= -->
+        <div id="floating-cart-bar" class="hidden fixed bottom-[68px] left-1/2 -translate-x-1/2 w-[92%] max-w-[418px] bg-[#0C831F] text-white rounded-2xl px-4 py-3 shadow-xl z-40 flex items-center justify-between cursor-pointer active:scale-98 transition" onclick="openCartModal()">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <p id="cart-bar-count" class="text-[11px] font-bold text-emerald-100 uppercase tracking-wide">1 ITEM</p>
+                    <p id="cart-bar-total" class="text-sm font-black">₹45 <span class="text-[10px] font-normal text-emerald-100">plus taxes</span></p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1 font-extrabold text-sm">
+                <span>View Cart</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- BOTTOM NAVIGATION BAR (Matching Blinkit Screenshot)       -->
+        <!-- ========================================================= -->
+        <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[450px] bg-white border-t border-neutral-200 px-2 py-1.5 flex items-center justify-around z-40 shadow-lg">
+            <button onclick="switchBottomTab('home')" id="nav-home" class="nav-btn active flex flex-col items-center py-1 px-2 text-neutral-900">
+                <div class="nav-icon-wrap bg-amber-300/60 px-3 py-1 rounded-full">
+                    <i data-lucide="home" class="w-4 h-4 text-neutral-900"></i>
+                </div>
+                <span class="text-[10px] font-extrabold mt-0.5">Home</span>
+            </button>
+
+            <button onclick="switchBottomTab('rides')" id="nav-rides" class="nav-btn flex flex-col items-center py-1 px-2 text-neutral-500">
+                <div class="nav-icon-wrap px-3 py-1 rounded-full">
+                    <i data-lucide="navigation" class="w-4 h-4"></i>
+                </div>
+                <span class="text-[10px] font-bold mt-0.5">Rides & Parcel</span>
+            </button>
+
+            <button onclick="switchBottomTab('categories')" id="nav-categories" class="nav-btn flex flex-col items-center py-1 px-2 text-neutral-500">
+                <div class="nav-icon-wrap px-3 py-1 rounded-full">
+                    <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                </div>
+                <span class="text-[10px] font-bold mt-0.5">Categories</span>
+            </button>
+
+            <button onclick="switchBottomTab('print')" id="nav-print" class="nav-btn flex flex-col items-center py-1 px-2 text-neutral-500">
+                <div class="nav-icon-wrap px-3 py-1 rounded-full">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                </div>
+                <span class="text-[10px] font-bold mt-0.5">Print</span>
+            </button>
+
+            <button onclick="switchBottomTab('profile')" id="nav-profile" class="nav-btn flex flex-col items-center py-1 px-2 text-neutral-500">
+                <div class="nav-icon-wrap px-3 py-1 rounded-full">
+                    <i data-lucide="user-circle" class="w-4 h-4"></i>
+                </div>
+                <span class="text-[10px] font-bold mt-0.5">Account</span>
+            </button>
+        </nav>
+
+        <!-- ========================================================= -->
+        <!-- MODALS (Location Selector, Cart, Live Tracking, History)  -->
+        <!-- ========================================================= -->
+
+        <!-- 1. NTR District Location Selector Modal -->
+        <div id="location-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-end justify-center">
+            <div class="bg-white w-full max-w-[450px] rounded-t-3xl p-5 animate-slide-up max-h-[85vh] flex flex-col">
+                <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+                    <div>
+                        <h3 class="text-base font-black text-neutral-900">Select NTR District Location</h3>
+                        <p class="text-[11px] text-neutral-500">NTR District (formerly Krishna), Andhra Pradesh</p>
+                    </div>
+                    <button onclick="closeModal('location-modal')" class="w-8 h-8 rounded-full bg-neutral-100 flex items-center justify-center">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Simulated GPS Detect -->
+                <button onclick="detectSimulatedGPS()" class="mt-3 w-full bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center gap-3 text-left active:scale-98 transition">
+                    <i data-lucide="crosshair" class="w-5 h-5 text-emerald-700 shrink-0"></i>
+                    <div>
+                        <p class="text-xs font-extrabold text-emerald-800">Use Current GPS Location</p>
+                        <p class="text-[10px] text-emerald-700">Auto-detect village/town in NTR District</p>
+                    </div>
+                </button>
+
+                <p class="text-[11px] font-extrabold text-neutral-400 uppercase tracking-wider mt-4 mb-2">Serviceable Towns & Villages</p>
+                <div id="ntr-locations-list" class="overflow-y-auto space-y-1.5 pr-1">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Cart & Checkout Drawer Modal -->
+        <div id="cart-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-end justify-center">
+            <div class="bg-[#F5F6F8] w-full max-w-[450px] rounded-t-3xl p-4 animate-slide-up max-h-[88vh] flex flex-col">
+                <div class="flex items-center justify-between pb-3 border-b border-neutral-200">
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-base font-black text-neutral-900">Your ChiPo Cart</h3>
+                        <span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full">15-30 mins</span>
+                    </div>
+                    <button onclick="closeModal('cart-modal')" class="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-2xs">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="overflow-y-auto space-y-3 py-3 flex-1">
+                    <!-- Cart Items Container -->
+                    <div id="cart-items-list" class="bg-white rounded-2xl p-3 space-y-3 shadow-2xs"></div>
+
+                    <!-- ChiPo Cash Wallet Toggle -->
+                    <div class="bg-white rounded-2xl p-3 flex items-center justify-between shadow-2xs">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="wallet" class="w-5 h-5 text-amber-500"></i>
+                            <div>
+                                <p class="text-xs font-extrabold text-neutral-900">Use ChiPo Cash (₹100 available)</p>
+                                <p class="text-[10px] text-neutral-500">Save ₹20 instantly on this order</p>
+                            </div>
+                        </div>
+                        <input id="use-wallet-checkbox" type="checkbox" onchange="renderCartModal()" class="w-4 h-4 accent-emerald-700">
+                    </div>
+
+                    <!-- Bill Summary -->
+                    <div class="bg-white rounded-2xl p-3.5 space-y-2 text-xs shadow-2xs">
+                        <h4 class="font-extrabold text-neutral-900">Bill Details</h4>
+                        <div class="flex justify-between text-neutral-600">
+                            <span>Items Total</span>
+                            <span id="bill-items-total" class="font-bold text-neutral-900">₹0</span>
+                        </div>
+                        <div class="flex justify-between text-neutral-600">
+                            <span>Delivery Fee (NTR Express)</span>
+                            <span class="font-bold text-emerald-700">FREE</span>
+                        </div>
+                        <div id="bill-wallet-row" class="hidden flex justify-between text-emerald-700">
+                            <span>ChiPo Cash Discount</span>
+                            <span class="font-bold">-₹20</span>
+                        </div>
+                        <div class="flex justify-between text-sm font-black text-neutral-900 pt-2 border-t border-neutral-100">
+                            <span>Grand Total</span>
+                            <span id="bill-grand-total">₹0</span>
+                        </div>
+                    </div>
+
+                    <!-- Delivery Address Confirm -->
+                    <div class="bg-white rounded-2xl p-3 flex items-center justify-between shadow-2xs">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-emerald-700"></i>
+                            <div>
+                                <p class="text-[10px] text-neutral-400 font-bold uppercase">Delivering to</p>
+                                <p id="cart-delivery-address" class="text-xs font-extrabold text-neutral-900">Nandigama, NTR District</p>
+                            </div>
+                        </div>
+                        <button onclick="openLocationModal()" class="text-xs font-bold text-emerald-700">Change</button>
+                    </div>
+                </div>
+
+                <button onclick="placeGroceryOrder()" class="w-full bg-[#0C831F] text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-lg flex items-center justify-between px-5 active:scale-98 transition">
+                    <span id="checkout-btn-total">₹0 • TOTAL</span>
+                    <span class="flex items-center gap-1">Place Order <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. Live Order & Ride Tracking Simulation Modal -->
+        <div id="tracking-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-end justify-center">
+            <div class="bg-white w-full max-w-[450px] rounded-t-3xl p-5 animate-slide-up space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span id="track-badge" class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">ORDER CONFIRMED</span>
+                        <h3 id="track-title" class="text-lg font-black text-neutral-900 mt-1">Arriving in 18 minutes</h3>
+                    </div>
+                    <button onclick="closeModal('tracking-modal')" class="w-8 h-8 rounded-full bg-neutral-100 flex items-center justify-center">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Interactive Simulated Live Google Maps Route -->
+                <div class="bg-[#EDF6F2] rounded-2xl p-3.5 border border-emerald-200 relative overflow-hidden">
+                    <svg class="w-full h-36" viewBox="0 0 340 120">
+                        <path d="M 25 95 Q 110 20, 180 65 T 315 25" fill="none" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M 25 95 Q 110 20, 180 65 T 315 25" fill="none" stroke="#0C831F" stroke-width="3.5" stroke-linecap="round" class="route-dash"/>
+                        <!-- Origin -->
+                        <circle cx="25" cy="95" r="7" fill="#F59E0B"/>
+                        <text x="12" y="114" font-size="9" font-weight="bold" fill="#78350F">Sri Varshitha Hub</text>
+                        <!-- Live Partner Moving Dot -->
+                        <circle cx="175" cy="62" r="9" fill="#0C831F" opacity="0.25"/>
+                        <circle cx="175" cy="62" r="5" fill="#0C831F"/>
+                        <!-- Destination -->
+                        <circle cx="315" cy="25" r="7" fill="#E11D48"/>
+                        <text id="track-dest-text" x="235" y="14" font-size="9" font-weight="bold" fill="#881337">Your Location</text>
+                    </svg>
+                    <div class="flex items-center justify-between text-[11px] font-bold text-emerald-900 pt-1">
+                        <span id="track-route-desc">Dispatched via NTR Express Corridor</span>
+                        <span>Live GPS</span>
+                    </div>
+                </div>
+
+                <!-- Assigned Partner Info -->
+                <div class="bg-neutral-50 rounded-2xl p-3.5 border border-neutral-200 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-black text-base">S</div>
+                        <div>
+                            <p class="text-xs font-extrabold text-neutral-900">Sekhar • Sri Varshitha Fleet</p>
+                            <p id="track-sub-info" class="text-[11px] text-neutral-500">Order synced to Operator Console</p>
+                        </div>
+                    </div>
+                    <button onclick="switchToOperatorFromTracking()" class="bg-neutral-900 text-amber-300 text-[10px] font-extrabold px-3 py-2 rounded-xl">
+                        View in Operator App
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Wallet & Order History Modal -->
+        <div id="info-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-end justify-center">
+            <div class="bg-white w-full max-w-[450px] rounded-t-3xl p-5 animate-slide-up max-h-[80vh] flex flex-col">
+                <div class="flex items-center justify-between pb-3 border-b border-neutral-100">
+                    <h3 id="info-modal-title" class="text-base font-black text-neutral-900">Details</h3>
+                    <button onclick="closeModal('info-modal')" class="w-8 h-8 rounded-full bg-neutral-100 flex items-center justify-center">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div id="info-modal-body" class="py-4 overflow-y-auto space-y-3 text-xs"></div>
+            </div>
+        </div>
+
+        <!-- Toast Notification Pill (Replaces alert()) -->
+        <div id="toast-box" class="hidden fixed top-14 left-1/2 -translate-x-1/2 bg-neutral-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl z-50 flex items-center gap-2 max-w-[90%] text-center">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="toast-message">Notification</span>
+        </div>
+
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- APPLICATION LOGIC & STATE MANAGEMENT                      -->
+    <!-- ========================================================= -->
+    <script>
+        // 1. NTR District (formerly Krishna District), Andhra Pradesh Locations
+        const NTR_LOCATIONS = [
+            { name: "Nandigama", telugu: "నందిగామ", area: "Main Road / Bus Stand" },
+            { name: "Vijayawada (Benz Circle)", telugu: "విజయవాడ", area: "MG Road & Patamata" },
+            { name: "Jaggaiahpeta", telugu: "జగ్గయ్యపేట", area: "Town Center & Chillakallu" },
+            { name: "Tiruvuru", telugu: "తిరువూరు", area: "NTR Circle & Market" },
+            { name: "Mylavaram", telugu: "మైలవరం", area: "College Road & Center" },
+            { name: "Kanchikacherla", telugu: "కంచికచర్ల", area: "NH-65 Junction" },
+            { name: "Ibrahimpatnam", telugu: "ఇబ్రహీంపట్నం", area: "Ring Center & VTPS" },
+            { name: "Kondapalli", telugu: "కొండపల్లి", area: "Fort Road & IDA" },
+            { name: "Veerullapadu", telugu: "వీరుళ్ళపాడు", area: "Village Center" },
+            { name: "Penuganchiprolu", telugu: "పెనుగంచిప్రోలు", area: "Temple Street" },
+            { name: "Vatsavai", telugu: "వత్సవాయి", area: "Main Bazar" },
+            { name: "Chandarlapadu", telugu: "చందర్లపాడు", area: "Mandal Center" }
+        ];
+
+        // 2. Grocery & Daily Essentials Product Catalog
+        const PRODUCTS = [
+            { id: 1, name: "Sona Masoori Steam Rice", telugu: "సోనా మసూరి బియ్యం", weight: "5 kg", price: 325, mrp: 390, discount: "16% OFF", category: "Grocery & Kitchen", emoji: "🌾", section: "kitchen" },
+            { id: 2, name: "Freedom Refined Sunflower Oil", telugu: "సన్‌ఫ్లవర్ ఆయిల్", weight: "1 L", price: 138, mrp: 165, discount: "16% OFF", category: "Grocery & Kitchen", emoji: "🫗", section: "kitchen" },
+            { id: 3, name: "Sangam Fresh Toned Milk", telugu: "తాజా పాలు", weight: "500 ml", price: 28, mrp: 30, discount: "7% OFF", category: "Grocery & Kitchen", emoji: "🥛", section: "kitchen" },
+            { id: 4, name: "Farm Fresh Tomatoes (Local)", telugu: "టమోటాలు", weight: "1 kg", price: 32, mrp: 45, discount: "28% OFF", category: "Grocery & Kitchen", emoji: "🍅", section: "kitchen" },
+            { id: 5, name: "Aashirvaad Shudh Chakki Atta", telugu: "గోధుమ పిండి", weight: "5 kg", price: 245, mrp: 285, discount: "14% OFF", category: "Grocery & Kitchen", emoji: "🫓", section: "kitchen" },
+            { id: 6, name: "Toor Dal (Kandi Pappu)", telugu: "కందిపప్పు", weight: "1 kg", price: 158, mrp: 185, discount: "15% OFF", category: "Grocery & Kitchen", emoji: "🍲", section: "kitchen" },
+            { id: 7, name: "Lay's India's Magic Masala", telugu: "లేస్ చిప్స్", weight: "50 g", price: 20, mrp: 20, discount: "", category: "Snacks & Drinks", emoji: "🥔", section: "snacks" },
+            { id: 8, name: "Red Label Natural Care Tea", telugu: "టీ పొడి", weight: "250 g", price: 135, mrp: 155, discount: "13% OFF", category: "Snacks & Drinks", emoji: "☕", section: "snacks" },
+            { id: 9, name: "Thums Up Soft Drink", telugu: "థమ్స్ అప్", weight: "750 ml", price: 40, mrp: 45, discount: "11% OFF", category: "Snacks & Drinks", emoji: "🥤", section: "snacks" },
+            { id: 10, name: "Cadbury Dairy Milk Silk", telugu: "డైరీ మిల్క్", weight: "60 g", price: 85, mrp: 95, discount: "10% OFF", category: "Snacks & Drinks", emoji: "🍫", section: "snacks" },
+            { id: 11, name: "Surf Excel Easy Wash Detergent", telugu: "సర్ఫ్ ఎక్సెల్", weight: "1 kg", price: 128, mrp: 150, discount: "15% OFF", category: "Household & Personal Care", emoji: "🧺", section: "household" },
+            { id: 12, name: "Classmate Spiral Notebook A4", telugu: "నోట్ బుక్", weight: "180 Pages", price: 65, mrp: 75, discount: "13% OFF", category: "Household & Personal Care", emoji: "📓", section: "household" }
+        ];
+
+        // 3. Global App State
+        let state = {
+            selectedLocation: "Nandigama, NTR District",
+            walletBalance: 100,
+            cart: {}, // { productId: quantity }
+            rideType: "auto", // 'auto' | 'bike' | 'parcel'
+            parcelWeight: "Documents / Keys (< 1kg)",
+            printColor: "bw",
+            printPages: 5,
+            printCopies: 1,
+            printFileName: "",
+            isOperatorMode: false,
+            orders: [
+                {
+                    id: "CHP-102",
+                    type: "Grocery",
+                    customer: "Ramesh Naidu",
+                    route: "Sri Varshitha Store ➔ Nandigama Main Rd",
+                    details: "Rice 5kg, Milk 1L, Tomatoes 1kg",
+                    amount: 413,
+                    status: "In Transit",
+                    time: "4 mins ago"
+                },
+                {
+                    id: "CHP-101",
+                    type: "Auto Ride",
+                    customer: "Kavitha Devi",
+                    route: "Kanchikacherla ➔ Nandigama Bus Stand",
+                    details: "3-Seater Auto • 14 km",
+                    amount: 145,
+                    status: "New Request",
+                    time: "Just now"
+                }
+            ]
+        };
+
+        // Initialize on Window Load
+        window.onload = function () {
+            lucide.createIcons();
+            populateLocations();
+            renderHomeProducts();
+            renderCategoryProducts("ALL");
+            calculateRideFare();
+            renderOperatorOrders();
+        };
+
+        // Toast Helper (Never use alert())
+        let toastTimer;
+        function showToast(msg) {
+            const box = document.getElementById("toast-box");
+            document.getElementById("toast-message").textContent = msg;
+            box.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => box.classList.add("hidden"), 2800);
+        }
+
+        // Toggle between Customer View and Sekhar's Operator Dashboard
+        function toggleAppMode() {
+            state.isOperatorMode = !state.isOperatorMode;
+            const custView = document.getElementById("customer-view");
+            const opView = document.getElementById("operator-view");
+            const bottomNav = document.getElementById("bottom-nav");
+            const toggleText = document.getElementById("mode-toggle-text");
+            const cartBar = document.getElementById("floating-cart-bar");
+
+            if (state.isOperatorMode) {
+                custView.classList.add("hidden");
+                bottomNav.classList.add("hidden");
+                cartBar.classList.add("hidden");
+                opView.classList.remove("hidden");
+                toggleText.textContent = "Switch to Customer App";
+                renderOperatorOrders();
+                showToast("Switched to Sekhar's Operator Dashboard");
+            } else {
+                opView.classList.add("hidden");
+                custView.classList.remove("hidden");
+                bottomNav.classList.remove("hidden");
+                toggleText.textContent = "Operator Mode (Sekhar)";
+                updateCartUI();
+            }
+            lucide.createIcons();
+        }
+
+        function switchToOperatorFromTracking() {
+            closeModal("tracking-modal");
+            if (!state.isOperatorMode) toggleAppMode();
+        }
+
+        // Populate NTR District Locations in Modal & Ride Dropdowns
+        function populateLocations() {
+            const listEl = document.getElementById("ntr-locations-list");
+            const pickupSel = document.getElementById("ride-pickup");
+            const dropSel = document.getElementById("ride-drop");
+
+            listEl.innerHTML = "";
+            pickupSel.innerHTML = "";
+            dropSel.innerHTML = "";
+
+            NTR_LOCATIONS.forEach((loc, idx) => {
+                // Modal Item
+                const item = document.createElement("button");
+                item.className = "w-full flex items-center justify-between p-3 rounded-xl hover:bg-neutral-50 border border-neutral-100 text-left transition";
+                item.onclick = () => selectLocation(`${loc.name}, NTR District`);
+                item.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-neutral-500"></i>
+                        <div>
+                            <p class="text-xs font-extrabold text-neutral-900">${loc.name} <span class="text-neutral-500 font-medium">(${loc.telugu})</span></p>
+                            <p class="text-[10px] text-neutral-500">${loc.area}</p>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-neutral-400"></i>
+                `;
+                listEl.appendChild(item);
+
+                // Dropdown Options
+                const opt1 = new Option(`${loc.name} (${loc.area})`, loc.name);
+                const opt2 = new Option(`${loc.name} (${loc.area})`, loc.name);
+                pickupSel.add(opt1);
+                dropSel.add(opt2);
+            });
+
+            dropSel.selectedIndex = 5; // Default Kanchikacherla
+            lucide.createIcons();
+        }
+
+        function selectLocation(fullLabel) {
+            state.selectedLocation = fullLabel;
+            document.getElementById("selected-location-label").textContent = fullLabel;
+            document.getElementById("cart-delivery-address").textContent = fullLabel;
+            closeModal("location-modal");
+            showToast(`Location set to ${fullLabel}`);
+        }
+
+        function detectSimulatedGPS() {
+            selectLocation("Nandigama (Main Road), NTR District");
+        }
+
+        // Service Tab Switcher in Header
+        function selectServiceTab(service) {
+            document.querySelectorAll(".srv-tab").forEach(btn => {
+                btn.classList.remove("border-neutral-900", "text-neutral-900");
+                btn.classList.add("border-transparent", "text-neutral-600");
+            });
+            const activeBtn = document.getElementById(`srv-tab-${service}`);
+            if (activeBtn) {
+                activeBtn.classList.remove("border-transparent", "text-neutral-600");
+                activeBtn.classList.add("border-neutral-900", "text-neutral-900");
+            }
+
+            if (service === "grocery") {
+                switchBottomTab("home");
+            } else if (service === "auto" || service === "bike" || service === "parcel") {
+                switchBottomTab("rides");
+                setRideType(service);
+            } else if (service === "print") {
+                switchBottomTab("print");
+            }
+        }
+
+        // Bottom Navigation Switcher
+        function switchBottomTab(tab) {
+            const pages = ["home", "rides", "categories", "print", "profile"];
+            pages.forEach(p => {
+                document.getElementById(`page-${p}`).classList.add("hidden");
+                const navBtn = document.getElementById(`nav-${p}`);
+                navBtn.classList.remove("text-neutral-900");
+                navBtn.classList.add("text-neutral-500");
+                navBtn.querySelector(".nav-icon-wrap").classList.remove("bg-amber-300/60");
+            });
+
+            document.getElementById(`page-${tab}`).classList.remove("hidden");
+            const activeNav = document.getElementById(`nav-${tab}`);
+            activeNav.classList.remove("text-neutral-500");
+            activeNav.classList.add("text-neutral-900");
+            activeNav.querySelector(".nav-icon-wrap").classList.add("bg-amber-300/60");
+
+            // Hide main gradient header on Profile page (has its own Blinkit profile header)
+            const header = document.getElementById("main-header");
+            if (tab === "profile") {
+                header.classList.add("hidden");
+            } else {
+                header.classList.remove("hidden");
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // Render Product Card HTML (Blinkit Style)
+        function createProductCardHTML(product, isHorizontal = false) {
+            const qty = state.cart[product.id] || 0;
+            const widthClass = isHorizontal ? "min-w-[145px] max-w-[145px]" : "w-full";
+
+            const actionBtn = qty === 0
+                ? `<button onclick="updateCart(${product.id}, 1)" class="border border-[#0C831F] bg-emerald-50/50 text-[#0C831F] font-extrabold text-xs px-4 py-1.5 rounded-lg shadow-2xs active:scale-95 transition">ADD</button>`
+                : `<div class="bg-[#0C831F] text-white font-extrabold text-xs rounded-lg flex items-center justify-between px-2 py-1.5 min-w-[74px] shadow-xs">
+                        <button onclick="updateCart(${product.id}, -1)" class="px-1 font-black">-</button>
+                        <span>${qty}</span>
+                        <button onclick="updateCart(${product.id}, 1)" class="px-1 font-black">+</button>
+                   </div>`;
+
+            return `
+                <div class="${widthClass} bg-white rounded-2xl border border-neutral-200/80 p-2.5 flex flex-col justify-between shadow-2xs">
+                    <div>
+                        <div class="bg-[#F4F6FB] rounded-xl h-24 flex items-center justify-center text-4xl relative">
+                            ${product.emoji}
+                            ${product.discount ? `<span class="absolute top-1.5 left-1.5 bg-blue-600 text-white text-[8px] font-extrabold px-1.5 py-0.5 rounded">${product.discount}</span>` : ""}
+                        </div>
+                        <div class="flex items-center gap-1 mt-2">
+                            <span class="bg-neutral-100 text-neutral-700 text-[9px] font-bold px-1.5 py-0.5 rounded">⚡ 18 mins</span>
+                        </div>
+                        <h3 class="text-xs font-bold text-neutral-900 leading-snug mt-1 line-clamp-2">${product.name}</h3>
+                        <p class="text-[10px] text-neutral-500 mt-0.5">${product.weight}</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-2.5 pt-1">
+                        <div>
+                            <span class="text-xs font-black text-neutral-900 block">₹${product.price}</span>
+                            ${product.mrp > product.price ? `<span class="text-[10px] text-neutral-400 line-through">₹${product.mrp}</span>` : ""}
+                        </div>
+                        ${actionBtn}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderHomeProducts() {
+            const kitchenContainer = document.getElementById("home-products-carousel");
+            const snacksContainer = document.getElementById("home-snacks-carousel");
+
+            kitchenContainer.innerHTML = PRODUCTS.filter(p => p.section === "kitchen").map(p => createProductCardHTML(p, true)).join("");
+            snacksContainer.innerHTML = PRODUCTS.filter(p => p.section === "snacks" || p.section === "household").map(p => createProductCardHTML(p, true)).join("");
+        }
+
+        function filterByCategory(catName) {
+            switchBottomTab("categories");
+            filterCategoryView(catName);
+        }
+
+        function filterCategoryView(catName) {
+            const heading = document.getElementById("cat-products-heading");
+            const grid = document.getElementById("categories-products-grid");
+
+            document.querySelectorAll(".cat-pill").forEach(btn => {
+                if (btn.textContent.includes(catName) || (catName === "ALL" && btn.textContent.includes("All"))) {
+                    btn.className = "cat-pill bg-neutral-900 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shrink-0";
+                } else {
+                    btn.className = "cat-pill bg-[#F4F6FB] text-neutral-700 text-xs font-bold px-3.5 py-1.5 rounded-full shrink-0";
+                }
+            });
+
+            const filtered = catName === "ALL" ? PRODUCTS : PRODUCTS.filter(p => p.category === catName);
+            heading.textContent = catName === "ALL" ? "All Products" : catName;
+            grid.innerHTML = filtered.map(p => createProductCardHTML(p, false)).join("");
+        }
+
+        function renderCategoryProducts(cat) {
+            filterCategoryView(cat);
+        }
+
+        // Search Handler
+        function handleSearch(query) {
+            const q = query.trim().toLowerCase();
+            const resSec = document.getElementById("search-results-section");
+            const defaultSec = document.getElementById("home-default-content");
+            const grid = document.getElementById("search-results-grid");
+
+            if (!q) {
+                resSec.classList.add("hidden");
+                defaultSec.classList.remove("hidden");
+                return;
+            }
+
+            // Quick service keyword jumps
+            if (q === "auto" || q === "auto ride") {
+                showToast("Tip: Tap 'Auto Ride' tab above to book an Auto!");
+            } else if (q === "print") {
+                showToast("Tip: Tap 'Print' tab to upload PDFs!");
+            }
+
+            switchBottomTab("home");
+            defaultSec.classList.add("hidden");
+            resSec.classList.remove("hidden");
+
+            const matches = PRODUCTS.filter(p => p.name.toLowerCase().includes(q) || p.telugu.includes(q) || p.category.toLowerCase().includes(q));
+            grid.innerHTML = matches.length
+                ? matches.map(p => createProductCardHTML(p, false)).join("")
+                : `<p class="col-span-2 text-xs text-neutral-500 py-6 text-center">No matching grocery items found. Try searching "Rice", "Milk", or "Oil".</p>`;
+        }
+
+        function clearSearch() {
+            document.getElementById("global-search-input").value = "";
+            handleSearch("");
+        }
+
+        // Cart Management
+        function updateCart(productId, delta) {
+            const current = state.cart[productId] || 0;
+            const next = current + delta;
+            if (next <= 0) {
+                delete state.cart[productId];
+            } else {
+                state.cart[productId] = next;
+            }
+            renderHomeProducts();
+            const activeCatHeading = document.getElementById("cat-products-heading").textContent;
+            filterCategoryView(activeCatHeading === "All Products" ? "ALL" : activeCatHeading);
+            updateCartUI();
+            if (!document.getElementById("cart-modal").classList.contains("hidden")) {
+                renderCartModal();
+            }
+        }
+
+        function updateCartUI() {
+            const bar = document.getElementById("floating-cart-bar");
+            let totalItems = 0;
+            let totalAmount = 0;
+
+            Object.entries(state.cart).forEach(([id, qty]) => {
+                const prod = PRODUCTS.find(p => p.id === Number(id));
+                if (prod) {
+                    totalItems += qty;
+                    totalAmount += prod.price * qty;
+                }
+            });
+
+            if (totalItems > 0 && !state.isOperatorMode) {
+                bar.classList.remove("hidden");
+                document.getElementById("cart-bar-count").textContent = `${totalItems} ITEM${totalItems > 1 ? "S" : ""}`;
+                document.getElementById("cart-bar-total").innerHTML = `₹${totalAmount} <span class="text-[10px] font-normal text-emerald-100">plus taxes</span>`;
+            } else {
+                bar.classList.add("hidden");
+            }
+        }
+
+        function openCartModal() {
+            renderCartModal();
+            document.getElementById("cart-modal").classList.remove("hidden");
+        }
+
+        function renderCartModal() {
+            const list = document.getElementById("cart-items-list");
+            let itemsTotal = 0;
+            let html = "";
+
+            Object.entries(state.cart).forEach(([id, qty]) => {
+                const prod = PRODUCTS.find(p => p.id === Number(id));
+                if (prod) {
+                    const lineTotal = prod.price * qty;
+                    itemsTotal += lineTotal;
+                    html += `
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-2xl bg-neutral-100 w-10 h-10 rounded-xl flex items-center justify-center">${prod.emoji}</span>
+                                <div>
+                                    <p class="text-xs font-bold text-neutral-900">${prod.name}</p>
+                                    <p class="text-[10px] text-neutral-500">${prod.weight} • ₹${prod.price}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="bg-[#0C831F] text-white font-extrabold text-xs rounded-lg flex items-center gap-2 px-2 py-1">
+                                    <button onclick="updateCart(${prod.id}, -1)">-</button>
+                                    <span>${qty}</span>
+                                    <button onclick="updateCart(${prod.id}, 1)">+</button>
+                                </div>
+                                <span class="text-xs font-extrabold text-neutral-900 w-10 text-right">₹${lineTotal}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            if (!html) {
+                closeModal("cart-modal");
+                return;
+            }
+
+            list.innerHTML = html;
+
+            const useWallet = document.getElementById("use-wallet-checkbox").checked && state.walletBalance >= 20;
+            const discount = useWallet ? 20 : 0;
+            const grandTotal = Math.max(0, itemsTotal - discount);
+
+            document.getElementById("bill-items-total").textContent = `₹${itemsTotal}`;
+            document.getElementById("bill-wallet-row").classList.toggle("hidden", !useWallet);
+            document.getElementById("bill-grand-total").textContent = `₹${grandTotal}`;
+            document.getElementById("checkout-btn-total").textContent = `₹${grandTotal} • TOTAL`;
+        }
+
+        function placeGroceryOrder() {
+            const itemsSummary = Object.entries(state.cart).map(([id, qty]) => {
+                const p = PRODUCTS.find(item => item.id === Number(id));
+                return `${p.name} x${qty}`;
+            }).join(", ");
+
+            const grandTotal = Number(document.getElementById("bill-grand-total").textContent.replace("₹", ""));
+            const useWallet = document.getElementById("use-wallet-checkbox").checked;
+
+            if (useWallet && state.walletBalance >= 20) {
+                state.walletBalance -= 20;
+                document.getElementById("wallet-badge").textContent = `₹${state.walletBalance}`;
+            }
+
+            const newOrder = {
+                id: "CHP-" + Math.floor(103 + Math.random() * 890),
+                type: "Grocery",
+                customer: "You (App User)",
+                route: `Sri Varshitha Hub ➔ ${state.selectedLocation}`,
+                details: itemsSummary,
+                amount: grandTotal,
+                status: "New Request",
+                time: "Just now"
+            };
+
+            state.orders.unshift(newOrder);
+            state.cart = {};
+            updateCartUI();
+            renderHomeProducts();
+            closeModal("cart-modal");
+
+            openTrackingModal(newOrder);
+        }
+
+        // =========================================================
+        // RIDES (AUTO / BIKE) & PARCEL BOOKING LOGIC
+        // =========================================================
+        function setRideType(type) {
+            state.rideType = type;
+            ["auto", "bike", "parcel"].forEach(t => {
+                const btn = document.getElementById(`ride-type-${t}`);
+                if (t === type) {
+                    btn.className = "py-2 rounded-lg text-xs font-extrabold bg-white text-neutral-900 shadow-xs transition";
+                } else {
+                    btn.className = "py-2 rounded-lg text-xs font-bold text-neutral-600 transition";
+                }
+            });
+
+            const titleEl = document.getElementById("ride-form-title");
+            const subEl = document.getElementById("ride-form-subtitle");
+            const parcelFields = document.getElementById("parcel-extra-fields");
+            const bookBtn = document.getElementById("book-ride-btn");
+
+            if (type === "auto") {
+                titleEl.textContent = "Book an Auto Ride (ఆటో రైడ్)";
+                subEl.textContent = "Comfortable 3-wheeler travel inside NTR District";
+                parcelFields.classList.add("hidden");
+                bookBtn.textContent = "Confirm Auto Ride";
+            } else if (type === "bike") {
+                titleEl.textContent = "Book a Bike Ride (బైక్ రైడ్)";
+                subEl.textContent = "Fast single-rider bike taxi across towns & villages";
+                parcelFields.classList.add("hidden");
+                bookBtn.textContent = "Confirm Bike Ride";
+            } else {
+                titleEl.textContent = "Send Local Parcel (పార్శిల్ డెలివరీ)";
+                subEl.textContent = "Point-to-point express courier in NTR District";
+                parcelFields.classList.remove("hidden");
+                bookBtn.textContent = "Book Parcel Pickup";
+            }
+            calculateRideFare();
+        }
+
+        function setQuickRoute(pickup, drop) {
+            const pSel = document.getElementById("ride-pickup");
+            const dSel = document.getElementById("ride-drop");
+            for (let i = 0; i < pSel.options.length; i++) {
+                if (pSel.options[i].value === pickup) pSel.selectedIndex = i;
+                if (dSel.options[i].value === drop) dSel.selectedIndex = i;
+            }
+            calculateRideFare();
+            showToast(`Route updated: ${pickup} to ${drop}`);
+        }
+
+        function selectParcelWeight(btn, label) {
+            state.parcelWeight = label;
+            document.querySelectorAll(".parcel-wt-btn").forEach(b => {
+                b.className = "parcel-wt-btn border border-neutral-200 text-neutral-700 rounded-xl p-2 text-[10px] font-bold text-center";
+            });
+            btn.className = "parcel-wt-btn border-2 border-emerald-600 bg-emerald-50 text-emerald-800 rounded-xl p-2 text-[10px] font-bold text-center";
+            calculateRideFare();
+        }
+
+        function calculateRideFare() {
+            const pIdx = document.getElementById("ride-pickup").selectedIndex;
+            const dIdx = document.getElementById("ride-drop").selectedIndex;
+            const pickupName = document.getElementById("ride-pickup").value;
+            const dropName = document.getElementById("ride-drop").value;
+
+            document.getElementById("map-start-tag").textContent = pickupName;
+            document.getElementById("map-end-tag").textContent = dropName;
+
+            const km = Math.max(3, Math.abs(pIdx - dIdx) * 4 + 4);
+            const mins = Math.round(km * 2.1);
+
+            let baseRate = state.rideType === "auto" ? 12 : (state.rideType === "bike" ? 7 : 9);
+            let fare = 25 + km * baseRate;
+
+            document.getElementById("ride-distance-time").textContent = `${km}.0 km • ${mins} mins`;
+            document.getElementById("ride-fare-amount").textContent = `₹${fare}`;
+        }
+
+        function bookRideOrParcel() {
+            const pickup = document.getElementById("ride-pickup").value;
+            const drop = document.getElementById("ride-drop").value;
+            if (pickup === drop) {
+                showToast("Please choose different Pickup and Drop locations.");
+                return;
+            }
+
+            const fare = Number(document.getElementById("ride-fare-amount").textContent.replace("₹", ""));
+            const labelMap = { auto: "Auto Ride", bike: "Bike Ride", parcel: "Parcel" };
+            const receiver = document.getElementById("parcel-receiver").value.trim();
+
+            const newOrder = {
+                id: "CHP-" + Math.floor(103 + Math.random() * 890),
+                type: labelMap[state.rideType],
+                customer: "You (App User)",
+                route: `${pickup} ➔ ${drop}`,
+                details: state.rideType === "parcel" ? `${state.parcelWeight} ${receiver ? "• To: " + receiver : ""}` : `${labelMap[state.rideType]} • NTR Express`,
+                amount: fare,
+                status: "New Request",
+                time: "Just now"
+            };
+
+            state.orders.unshift(newOrder);
+            openTrackingModal(newOrder);
+        }
+
+        // =========================================================
+        // INSTANT PRINT STORE LOGIC
+        // =========================================================
+        function handlePrintFileSelect(input) {
+            if (input.files && input.files[0]) {
+                state.printFileName = input.files[0].name;
+                document.getElementById("print-file-name").textContent = `Selected: ${state.printFileName}`;
+                showToast("Document uploaded ready for printing!");
+            }
+        }
+
+        function setPrintColor(color) {
+            state.printColor = color;
+            const bwBtn = document.getElementById("print-color-bw");
+            const colBtn = document.getElementById("print-color-color");
+            if (color === "bw") {
+                bwBtn.className = "py-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 text-xs font-extrabold";
+                colBtn.className = "py-2 rounded-xl border border-neutral-200 bg-white text-neutral-700 text-xs font-bold";
+            } else {
+                colBtn.className = "py-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-800 text-xs font-extrabold";
+                bwBtn.className = "py-2 rounded-xl border border-neutral-200 bg-white text-neutral-700 text-xs font-bold";
+            }
+            updatePrintPrice();
+        }
+
+        function adjustPrintCount(field, delta) {
+            if (field === "pages") {
+                state.printPages = Math.max(1, state.printPages + delta);
+                document.getElementById("print-pages-val").textContent = state.printPages;
+            } else {
+                state.printCopies = Math.max(1, state.printCopies + delta);
+                document.getElementById("print-copies-val").textContent = state.printCopies;
+            }
+            updatePrintPrice();
+        }
+
+        function updatePrintPrice() {
+            const perPage = state.printColor === "bw" ? 3 : 10;
+            const total = state.printPages * state.printCopies * perPage + 10;
+            document.getElementById("print-total-price").textContent = `₹${total}`;
+        }
+
+        function submitPrintOrder() {
+            const fileName = state.printFileName || "Document_NTR_Print.pdf";
+            const total = Number(document.getElementById("print-total-price").textContent.replace("₹", ""));
+            const paper = document.getElementById("print-paper-size").value;
+
+            const newOrder = {
+                id: "CHP-" + Math.floor(103 + Math.random() * 890),
+                type: "Print",
+                customer: "You (App User)",
+                route: `Print Hub ➔ ${state.selectedLocation}`,
+                details: `${fileName} (${state.printPages}p x ${state.printCopies}c, ${state.printColor.toUpperCase()}, ${paper})`,
+                amount: total,
+                status: "New Request",
+                time: "Just now"
+            };
+
+            state.orders.unshift(newOrder);
+            openTrackingModal(newOrder);
+        }
+
+        // =========================================================
+        // LIVE TRACKING MODAL & SEKHAR'S OPERATOR CONSOLE
+        // =========================================================
+        function openTrackingModal(order) {
+            document.getElementById("track-badge").textContent = `${order.type.toUpperCase()} • ${order.id}`;
+            document.getElementById("track-title").textContent = order.type.includes("Ride") ? "Partner arriving in 5 mins" : "Arriving in 18 minutes";
+            document.getElementById("track-dest-text").textContent = order.route.split("➔")[1]?.trim() || "Destination";
+            document.getElementById("track-route-desc").textContent = order.route;
+            document.getElementById("track-sub-info").textContent = `₹${order.amount} • Sent to Sekhar's Operator Console`;
+            document.getElementById("tracking-modal").classList.remove("hidden");
+        }
+
+        function renderOperatorOrders() {
+            const container = document.getElementById("operator-orders-list");
+            document.getElementById("op-active-count").textContent = state.orders.filter(o => o.status !== "Completed").length;
+
+            const typeBadgeColors = {
+                "Grocery": "bg-amber-400/20 text-amber-300 border-amber-400/40",
+                "Auto Ride": "bg-emerald-400/20 text-emerald-300 border-emerald-400/40",
+                "Bike Ride": "bg-teal-400/20 text-teal-300 border-teal-400/40",
+                "Parcel": "bg-blue-400/20 text-blue-300 border-blue-400/40",
+                "Print": "bg-purple-400/20 text-purple-300 border-purple-400/40"
+            };
+
+            container.innerHTML = state.orders.map((ord, index) => {
+                const badgeClass = typeBadgeColors[ord.type] || "bg-neutral-700 text-white";
+                const isNew = ord.status === "New Request";
+
+                return `
+                    <div class="bg-neutral-900 border ${isNew ? "border-amber-400/60" : "border-neutral-800"} rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded border ${badgeClass}">${ord.type}</span>
+                                <span class="text-xs font-extrabold text-white">#${ord.id}</span>
+                            </div>
+                            <span class="text-sm font-black text-emerald-400">₹${ord.amount}</span>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-neutral-200">${ord.route}</p>
+                            <p class="text-[11px] text-neutral-400 mt-0.5">${ord.details}</p>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-neutral-800">
+                            <span class="text-[10px] text-neutral-400">${ord.customer} • ${ord.time}</span>
+                            <div class="flex items-center gap-2">
+                                <button onclick="focusOrderOnMap(${index})" class="bg-white/10 text-neutral-200 text-[10px] font-bold px-2.5 py-1.5 rounded-lg">Track Map</button>
+                                ${isNew
+                                    ? `<button onclick="acceptOperatorOrder(${index})" class="bg-emerald-500 text-neutral-950 text-[10px] font-extrabold px-3 py-1.5 rounded-lg">Accept</button>`
+                                    : `<span class="text-[10px] font-extrabold text-emerald-400">${ord.status} ✓</span>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function acceptOperatorOrder(index) {
+            state.orders[index].status = "Accepted & En Route";
+            focusOrderOnMap(index);
+            renderOperatorOrders();
+            showToast(`Order #${state.orders[index].id} accepted!`);
+        }
+
+        function focusOrderOnMap(index) {
+            const ord = state.orders[index];
+            document.getElementById("op-map-order-id").textContent = `Tracking: #${ord.id} (${ord.type})`;
+            document.getElementById("op-map-dest-label").textContent = ord.route.split("➔")[1]?.trim() || "Drop";
+            document.getElementById("op-map-status").textContent = `${ord.route} • Live GPS`;
+        }
+
+        function simulateIncomingOrder() {
+            const samples = [
+                { type: "Bike Ride", customer: "Suresh Babu", route: "Mylavaram ➔ Ibrahimpatnam", details: "Single Rider Bike • 11 km", amount: 95 },
+                { type: "Print", customer: "Anusha", route: "Print Hub ➔ Vijayawada", details: "Project_Report.pdf (12p Color)", amount: 130 },
+                { type: "Parcel", customer: "Venkat Rao", route: "Jaggaiahpeta ➔ Nandigama", details: "Documents Box • Express", amount: 110 }
+            ];
+            const pick = samples[Math.floor(Math.random() * samples.length)];
+            state.orders.unshift({
+                id: "CHP-" + Math.floor(103 + Math.random() * 890),
+                ...pick,
+                status: "New Request",
+                time: "Just now"
+            });
+            renderOperatorOrders();
+            showToast(`New ${pick.type} order received!`);
+        }
+
+        // =========================================================
+        // MODALS (Location, Wallet, Order History)
+        // =========================================================
+        function openLocationModal() {
+            document.getElementById("location-modal").classList.remove("hidden");
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add("hidden");
+        }
+
+        function openWalletModal() {
+            document.getElementById("info-modal-title").textContent = "ChiPo Cash Wallet";
+            document.getElementById("info-modal-body").innerHTML = `
+                <div class="bg-gradient-to-r from-amber-200 to-amber-100 rounded-2xl p-4 text-neutral-900">
+                    <span class="text-[10px] font-extrabold uppercase">Available ChiPo Balance</span>
+                    <p class="text-3xl font-black mt-1">₹${state.walletBalance}</p>
+                    <p class="text-[11px] text-neutral-700 mt-1">Usable on Groceries, Auto/Bike Rides, Parcel & Print in NTR District.</p>
+                </div>
+                <div class="bg-neutral-50 rounded-xl p-3 border border-neutral-200 flex items-center justify-between">
+                    <span class="font-bold text-neutral-800">NTR District Welcome Bonus</span>
+                    <span class="font-extrabold text-emerald-700">+₹100</span>
+                </div>
+            `;
+            document.getElementById("info-modal").classList.remove("hidden");
+        }
+
+        function openOrderHistoryModal() {
+            document.getElementById("info-modal-title").textContent = "Your Orders & Rides";
+            document.getElementById("info-modal-body").innerHTML = state.orders.map(o => `
+                <div class="bg-neutral-50 rounded-xl p-3 border border-neutral-200 space-y-1">
+                    <div class="flex justify-between font-extrabold text-neutral-900">
+                        <span>${o.type} • #${o.id}</span>
+                        <span>₹${o.amount}</span>
+                    </div>
+                    <p class="text-neutral-700 font-semibold">${o.route}</p>
+                    <p class="text-[11px] text-neutral-500">${o.details}</p>
+                    <span class="inline-block bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded mt-1">${o.status}</span>
+                </div>
+            `).join("");
+            document.getElementById("info-modal").classList.remove("hidden");
+        }
+    </script>
+</body>
+</html>
